@@ -76,7 +76,7 @@ python compare_yaml.py
 
 ---
 
-▶️ Multi Yaml (Batch Process All YAMLs in spec/std/isa/inst/)
+## ▶️ Multi Yaml (Batch Process All YAMLs in spec/std/isa/inst/)
 
 # Generate headers and YAMLs for all input YAMLs
 python multi_main.py
