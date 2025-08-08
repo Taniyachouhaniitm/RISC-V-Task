@@ -1,0 +1,37 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vfmv.s.f
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: vd, fs1
+encoding:
+  match: 010000100000-----101-----1010111
+  variables:
+  - name: fs1
+    location: 19-15
+  - name: vd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  let rm_3b    = fcsr.FRM();\n  let SEW      = get_sew();\n  let num_elem\
+  \ = get_num_elem(0, SEW);\n\n  if illegal_fp_vd_unmasked(SEW, rm_3b) then { handle_illegal();\
+  \ return RETIRE_FAIL };\n  assert(num_elem > 0 & SEW != 8);\n\n  let 'n = num_elem;\n\
+  \  let 'm = SEW;\n\n  let vm_val  : vector('n, dec, bool)     = read_vmask(num_elem,\
+  \ 0b1, 0b00000);\n  let rs1_val : bits('m)                  = get_scalar_fp(rs1,\
+  \ 'm);\n  let vd_val  : vector('n, dec, bits('m)) = read_vreg(num_elem, SEW, 0,\
+  \ vd);\n  result      : vector('n, dec, bits('m)) = undefined;\n  mask        :\
+  \ vector('n, dec, bool)     = undefined;\n\n  (result, mask) = init_masked_result(num_elem,\
+  \ SEW, 0, vd_val, vm_val);\n\n  /* one body element */\n  if mask[0] then result[0]\
+  \ = rs1_val;\n\n  /* others treated as tail elements */\n  let tail_ag : agtype\
+  \ = get_vtype_vta();\n  foreach (i from 1 to (num_elem - 1)) {\n    result[i] =\
+  \ match tail_ag {\n      UNDISTURBED => vd_val[i],\n      AGNOSTIC    => vd_val[i]\
+  \ /* TODO: configuration support */\n    }\n  };\n\n  write_vreg(num_elem, SEW,\
+  \ 0, vd, result);\n  vstart = zeros();\n  RETIRE_SUCCESS\n}\n"

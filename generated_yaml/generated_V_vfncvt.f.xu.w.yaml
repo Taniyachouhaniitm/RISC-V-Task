@@ -1,0 +1,88 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vfncvt.f.xu.w
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: vd, vs2, vm
+encoding:
+  match: 010010------10010001-----1010111
+  variables:
+  - name: vm
+    location: 25-25
+  - name: vs2
+    location: 24-20
+  - name: vd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  let rm_3b    = fcsr.FRM();\n  let SEW      = get_sew();\n  let LMUL_pow\
+  \ = get_lmul_pow();\n  let num_elem = get_num_elem(LMUL_pow, SEW);\n  let SEW_widen\
+  \      = SEW * 2;\n  let LMUL_pow_widen = LMUL_pow + 1;\n\n  if  illegal_fp_variable_width(vd,\
+  \ vm, SEW, rm_3b, SEW_widen, LMUL_pow_widen) |\n      not(valid_reg_overlap(vs2,\
+  \ vd, LMUL_pow_widen, LMUL_pow))\n  then { handle_illegal(); return RETIRE_FAIL\
+  \ };\n\n  let 'n = num_elem;\n  let 'm = SEW;\n  let 'o = SEW_widen;\n\n  let vm_val\
+  \  : vector('n, dec, bool)     = read_vmask(num_elem, vm, 0b00000);\n  let vs2_val\
+  \ : vector('n, dec, bits('o)) = read_vreg(num_elem, SEW_widen, LMUL_pow_widen, vs2);\n\
+  \  let vd_val  : vector('n, dec, bits('m)) = read_vreg(num_elem, SEW, LMUL_pow,\
+  \ vd);\n  result      : vector('n, dec, bits('m)) = undefined;\n  mask        :\
+  \ vector('n, dec, bool)     = undefined;\n\n  (result, mask) = init_masked_result(num_elem,\
+  \ SEW, LMUL_pow, vd_val, vm_val);\n\n  foreach (i from 0 to (num_elem - 1)) {\n\
+  \    if mask[i] then {\n      result[i] = match vfnunary0 {\n        FNV_CVT_XU_F\
+  \     => {\n                              let (fflags, elem) : (bits_fflags, bits('m))\
+  \ = match 'm {\n                                8  => riscv_f16ToUi8(rm_3b, vs2_val[i]),\n\
+  \                                16 => riscv_f32ToUi16(rm_3b, vs2_val[i]),\n   \
+  \                             32 => riscv_f64ToUi32(rm_3b, vs2_val[i])\n       \
+  \                       };\n                              accrue_fflags(fflags);\n\
+  \                              elem\n                            },\n        FNV_CVT_X_F\
+  \      => {\n                              let (fflags, elem) : (bits_fflags, bits('m))\
+  \ = match 'm {\n                                8  => riscv_f16ToI8(rm_3b, vs2_val[i]),\n\
+  \                                16 => riscv_f32ToI16(rm_3b, vs2_val[i]),\n    \
+  \                            32 => riscv_f64ToI32(rm_3b, vs2_val[i])\n         \
+  \                     };\n                              accrue_fflags(fflags);\n\
+  \                              elem\n                            },\n        FNV_CVT_F_XU\
+  \     => {\n                              let (fflags, elem) : (bits_fflags, bits('m))\
+  \ = match 'm {\n                                8  => { handle_illegal(); return\
+  \ RETIRE_FAIL },\n                                16 => riscv_ui32ToF16(rm_3b, vs2_val[i]),\n\
+  \                                32 => riscv_ui64ToF32(rm_3b, vs2_val[i])\n    \
+  \                          };\n                              accrue_fflags(fflags);\n\
+  \                              elem\n                            },\n        FNV_CVT_F_X\
+  \      => {\n                              let (fflags, elem) : (bits_fflags, bits('m))\
+  \ = match 'm {\n                                8  => { handle_illegal(); return\
+  \ RETIRE_FAIL },\n                                16 => riscv_i32ToF16(rm_3b, vs2_val[i]),\n\
+  \                                32 => riscv_i64ToF32(rm_3b, vs2_val[i])\n     \
+  \                         };\n                              accrue_fflags(fflags);\n\
+  \                              elem\n                            },\n        FNV_CVT_F_F\
+  \      => {\n                              let (fflags, elem) : (bits_fflags, bits('m))\
+  \ = match 'm {\n                                8  => { handle_illegal(); return\
+  \ RETIRE_FAIL },\n                                16 => riscv_f32ToF16(rm_3b, vs2_val[i]),\n\
+  \                                32 => riscv_f64ToF32(rm_3b, vs2_val[i])\n     \
+  \                         };\n                              accrue_fflags(fflags);\n\
+  \                              elem\n                            },\n        FNV_CVT_ROD_F_F\
+  \  => {\n                              let (fflags, elem) : (bits_fflags, bits('m))\
+  \ = match 'm {\n                                8  => { handle_illegal(); return\
+  \ RETIRE_FAIL },\n                                16 => riscv_f32ToF16(0b110, vs2_val[i]),\n\
+  \                                32 => riscv_f64ToF32(0b110, vs2_val[i])\n     \
+  \                         };\n                              accrue_fflags(fflags);\n\
+  \                              elem\n                            },\n        FNV_CVT_RTZ_XU_F\
+  \ => {\n                              let (fflags, elem) : (bits_fflags, bits('m))\
+  \ = match 'm {\n                                8  => riscv_f16ToUi8(0b001, vs2_val[i]),\n\
+  \                                16 => riscv_f32ToUi16(0b001, vs2_val[i]),\n   \
+  \                             32 => riscv_f64ToUi32(0b001, vs2_val[i])\n       \
+  \                       };\n                              accrue_fflags(fflags);\n\
+  \                              elem\n                            },\n        FNV_CVT_RTZ_X_F\
+  \  => {\n                              let (fflags, elem) : (bits_fflags, bits('m))\
+  \ = match 'm {\n                                8  => riscv_f16ToI8(0b001, vs2_val[i]),\n\
+  \                                16 => riscv_f32ToI16(0b001, vs2_val[i]),\n    \
+  \                            32 => riscv_f64ToI32(0b001, vs2_val[i])\n         \
+  \                     };\n                              accrue_fflags(fflags);\n\
+  \                              elem\n                            }\n      }\n  \
+  \  }\n  };\n\n  write_vreg(num_elem, SEW, LMUL_pow, vd, result);\n  vstart = zeros();\n\
+  \  RETIRE_SUCCESS\n}\n"

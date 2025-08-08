@@ -1,0 +1,45 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vwsub.wx
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: vd, vs2, xs1, vm
+encoding:
+  match: 110111-----------110-----1010111
+  variables:
+  - name: vm
+    location: 25-25
+  - name: vs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+  - name: vd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: true
+operation(): ''
+sail(): "{\n  let SEW      = get_sew();\n  let LMUL_pow = get_lmul_pow();\n  let num_elem\
+  \ = get_num_elem(LMUL_pow, SEW);\n  let SEW_widen      = SEW * 2;\n  let LMUL_pow_widen\
+  \ = LMUL_pow + 1;\n\n  if illegal_variable_width(vd, vm, SEW_widen, LMUL_pow_widen)\n\
+  \  then { handle_illegal(); return RETIRE_FAIL };\n\n  let 'n = num_elem;\n  let\
+  \ 'm = SEW;\n  let 'o = SEW_widen;\n\n  let vm_val  : vector('n, dec, bool)    \
+  \ = read_vmask(num_elem, vm, 0b00000);\n  let vd_val  : vector('n, dec, bits('o))\
+  \ = read_vreg(num_elem, SEW_widen, LMUL_pow_widen, vd);\n  let rs1_val : bits('m)\
+  \                  = get_scalar(rs1, SEW);\n  let vs2_val : vector('n, dec, bits('o))\
+  \ = read_vreg(num_elem, SEW_widen, LMUL_pow_widen, vs2);\n  result      : vector('n,\
+  \ dec, bits('o)) = undefined;\n  mask        : vector('n, dec, bool)     = undefined;\n\
+  \n  (result, mask) = init_masked_result(num_elem, SEW_widen, LMUL_pow_widen, vd_val,\
+  \ vm_val);\n\n  foreach (i from 0 to (num_elem - 1)) {\n    if mask[i] then {\n\
+  \      result[i] = match funct6 {\n        WX_VADD  => to_bits(SEW_widen, signed(vs2_val[i])\
+  \ + signed(rs1_val)),\n        WX_VSUB  => to_bits(SEW_widen, signed(vs2_val[i])\
+  \ - signed(rs1_val)),\n        WX_VADDU => to_bits(SEW_widen, unsigned(vs2_val[i])\
+  \ + unsigned(rs1_val)),\n        WX_VSUBU => to_bits(SEW_widen, unsigned(vs2_val[i])\
+  \ - unsigned(rs1_val))\n      }\n    }\n  };\n\n  write_vreg(num_elem, SEW_widen,\
+  \ LMUL_pow_widen, vd, result);\n  vstart = zeros();\n  RETIRE_SUCCESS\n}\n"

@@ -1,0 +1,48 @@
+// Auto-generated from Zkn\aes64ks1i.yaml
+#ifndef INSTRUCTIONS_ZKN_AES64KS1I_H
+#define INSTRUCTIONS_ZKN_AES64KS1I_H
+
+const char* instructions_yaml_Zkn_aes64ks1i = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: aes64ks1i\n"
+"long_name: AES Key Schedule Instruction 1\n"
+"description:\n"
+"- id: inst-aes64ks1i-behavior\n"
+"  normative: true\n"
+"  text: 'This instruction implements the rotation, SubBytes and Round Constant addition\n"
+"    steps of the AES\n"
+"\n"
+"    block cipher Key Schedule.\n"
+"\n"
+"    '\n"
+"- id: inst-aes64ks1i-range\n"
+"  normative: true\n"
+"  text: '`rnum` must be in the range `0x0..0xA`. The values `0xB..0xF` are reserved.\n"
+"\n"
+"    '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - Zknd\n"
+"  - Zkne\n"
+"base: 64\n"
+"assembly: xd, xs1, rnum\n"
+"encoding:\n"
+"  match: 00110001---------001-----0010011\n"
+"  variables:\n"
+"  - name: rnum\n"
+"    location: 23-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: true\n"
+"operation(): ''\n"
+"";
+
+#endif // INSTRUCTIONS_ZKN_AES64KS1I_H

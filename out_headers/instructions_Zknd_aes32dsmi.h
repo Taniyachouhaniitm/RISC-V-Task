@@ -1,0 +1,45 @@
+// Auto-generated from Zknd\aes32dsmi.yaml
+#ifndef INSTRUCTIONS_ZKND_AES32DSMI_H
+#define INSTRUCTIONS_ZKND_AES32DSMI_H
+
+const char* instructions_yaml_Zknd_aes32dsmi = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: aes32dsmi\n"
+"long_name: AES middle round decryption instruction for RV32\n"
+"description: 'Sources a single byte from `xs2` according to `bs`. To this it applies\n"
+"  the inverse AES\n"
+"\n"
+"  SBox operation, and a partial inverse MixColumn, before XOR''ing the result with\n"
+"  `xs1`. This\n"
+"\n"
+"  instruction must always be implemented such that its execution latency does not\n"
+"  depend on the\n"
+"\n"
+"  data being operated on.\n"
+"\n"
+"  '\n"
+"definedBy: Zknd\n"
+"base: 32\n"
+"assembly: xd, xs1, xs2, bs\n"
+"encoding:\n"
+"  match: --10111----------000-----0110011\n"
+"  variables:\n"
+"  - name: bs\n"
+"    location: 31-30\n"
+"  - name: xs2\n"
+"    location: 24-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: true\n"
+"operation(): ''\n"
+"";
+
+#endif // INSTRUCTIONS_ZKND_AES32DSMI_H

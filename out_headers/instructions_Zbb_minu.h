@@ -1,0 +1,45 @@
+// Auto-generated from Zbb\minu.yaml
+#ifndef INSTRUCTIONS_ZBB_MINU_H
+#define INSTRUCTIONS_ZBB_MINU_H
+
+const char* instructions_yaml_Zbb_minu = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: minu\n"
+"long_name: Unsigned minimum\n"
+"description: 'Returns the smaller of two unsigned integers.\n"
+"\n"
+"  '\n"
+"definedBy: Zbb\n"
+"assembly: xd, xs1, xs2\n"
+"encoding:\n"
+"  match: 0000101----------101-----0110011\n"
+"  variables:\n"
+"  - name: xs2\n"
+"    location: 24-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\\n  raise\\\n"
+"  \\ (ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\nX[xd] = (X[xs1]\\\n"
+"  \\ < X[xs2]) ? X[xs1] : X[xs2];\\n\"\n"
+"sail(): \"{\\n  let rs1_val = X(rs1);\\n  let rs2_val = X(rs2);\\n  let result : xlenbits\\\n"
+"  \\ = match op {\\n    RISCV_ANDN => rs1_val & ~(rs2_val),\\n    RISCV_ORN  => rs1_val\\\n"
+"  \\ | ~(rs2_val),\\n    RISCV_XNOR => ~(rs1_val ^ rs2_val),\\n    RISCV_MAX  => to_bits(sizeof(xlen),\\\n"
+"  \\ max(signed(rs1_val),   signed(rs2_val))),\\n    RISCV_MAXU => to_bits(sizeof(xlen),\\\n"
+"  \\ max(unsigned(rs1_val), unsigned(rs2_val))),\\n    RISCV_MIN  => to_bits(sizeof(xlen),\\\n"
+"  \\ min(signed(rs1_val),   signed(rs2_val))),\\n    RISCV_MINU => to_bits(sizeof(xlen),\\\n"
+"  \\ min(unsigned(rs1_val), unsigned(rs2_val))),\\n    RISCV_ROL  => if sizeof(xlen)\\\n"
+"  \\ == 32\\n                  then rs1_val <<< rs2_val[4..0]\\n                  else\\\n"
+"  \\ rs1_val <<< rs2_val[5..0],\\n    RISCV_ROR  => if sizeof(xlen) == 32\\n        \\\n"
+"  \\          then rs1_val >>> rs2_val[4..0]\\n                  else rs1_val >>> rs2_val[5..0]\\n\\\n"
+"  \\  };\\n  X(rd) = result;\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZBB_MINU_H

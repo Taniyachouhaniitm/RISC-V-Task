@@ -1,0 +1,32 @@
+$schema: inst_schema.json#
+kind: instruction
+name: sext.b
+long_name: Sign-extend byte
+description: 'Sign-extends the least-significant byte in the source to XLEN by copying
+  the
+
+  most-significant bit in the byte (i.e., bit 7) to all of the more-significant bits.
+
+  '
+definedBy: Zbb
+assembly: xd, xs1
+encoding:
+  match: 011000000100-----001-----0010011
+  variables:
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+operation(): "if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\n  raise\
+  \ (ExceptionCode::IllegalInstruction, mode(), $encoding);\n}\n\nif (xlen() == 32)\
+  \ {\n  X[xd] = {{24{X[xs1][7]}}, X[xs1][7:0]};\n} else if (xlen() == 64) {\n  X[xd]\
+  \ = {{56{X[xs1][7]}}, X[xs1][7:0]};\n}\n"
+sail(): "{\n  let rs1_val = X(rs1);\n  let result : xlenbits = match op {\n    RISCV_SEXTB\
+  \ => sign_extend(rs1_val[7..0]),\n    RISCV_SEXTH => sign_extend(rs1_val[15..0]),\n\
+  \    RISCV_ZEXTH => zero_extend(rs1_val[15..0])\n  };\n  X(rd) = result;\n  RETIRE_SUCCESS\n\
+  }\n"

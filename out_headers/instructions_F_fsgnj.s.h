@@ -1,0 +1,47 @@
+// Auto-generated from F\fsgnj.s.yaml
+#ifndef INSTRUCTIONS_F_FSGNJ.S_H
+#define INSTRUCTIONS_F_FSGNJ.S_H
+
+const char* instructions_yaml_F_fsgnj.s = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: fsgnj.s\n"
+"long_name: Single-precision sign inject\n"
+"description: 'Writes _fd_ with sign bit of _fs2_ and the exponent and mantissa of\n"
+"  _fs1_.\n"
+"\n"
+"\n"
+"  Sign-injection instructions do not set floating-point exception flags, nor do they\n"
+"  canonicalize NaNs.\n"
+"\n"
+"  '\n"
+"definedBy: F\n"
+"assembly: fd, fs1, fs2\n"
+"encoding:\n"
+"  match: 0010000----------000-----1010011\n"
+"  variables:\n"
+"  - name: fs2\n"
+"    location: 24-20\n"
+"  - name: fs1\n"
+"    location: 19-15\n"
+"  - name: fd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: true\n"
+"pseudoinstructions:\n"
+"- when: (rs2 == rs1)\n"
+"  to: fmv.s\n"
+"operation(): \"check_f_ok($encoding);\\n\\nBits<32> sp_value = {f[fs2][31], f[fs1][30:0]};\\n\\\n"
+"  \\nif (implemented?(ExtensionName::D)) {\\n  f[fd] = nan_box<32, 64>(sp_value);\\n\\\n"
+"  } else {\\n  f[fd] = sp_value;\\n}\\n\\nmark_f_state_dirty();\\n\"\n"
+"sail(): \"{\\n  let rs1_val_S = F_or_X_S(rs1);\\n  let rs2_val_S = F_or_X_S(rs2);\\n\\n\\\n"
+"  \\  let (fflags, rd_val) : (bits_fflags, bool) =\\n      riscv_f32Le (rs1_val_S, rs2_val_S);\\n\\\n"
+"  \\n  accrue_fflags(fflags);\\n  X(rd) = zero_extend(bool_to_bits(rd_val));\\n  RETIRE_SUCCESS\\n\\\n"
+"  }\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_F_FSGNJ.S_H

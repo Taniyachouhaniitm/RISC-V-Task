@@ -1,0 +1,45 @@
+// Auto-generated from Smrnmi\mnret.yaml
+#ifndef INSTRUCTIONS_SMRNMI_MNRET_H
+#define INSTRUCTIONS_SMRNMI_MNRET_H
+
+const char* instructions_yaml_Smrnmi_mnret = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: mnret\n"
+"long_name: Machine mode resume from the RNMI or Double Trap handler\n"
+"description: 'MNRET is an M-mode-only instruction that uses the values in mnepc and\n"
+"  mnstatus to return to the\n"
+"\n"
+"  program counter, privilege mode, and virtualization mode of the interrupted context.\n"
+"  This instruction\n"
+"\n"
+"  also sets mnstatus.NMIE. If MNRET changes the privilege mode to a mode less privileged\n"
+"  than M, it\n"
+"\n"
+"  also sets mstatus.MPRV to 0. If the Zicfilp extension is implemented, then if the\n"
+"  new privileged mode is\n"
+"\n"
+"  y, MNRET sets ELP to the logical AND of yLPE (see Section 22.1.1) and mnstatus.MNPELP.\n"
+"\n"
+"  '\n"
+"definedBy: Smrnmi\n"
+"assembly: mnret\n"
+"encoding:\n"
+"  match: '01110000001000000000000001110011'\n"
+"  variables: []\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): \"if (CSR[mnstatus].MNPP != 2'b11) {\\n  CSR[mstatus].MPRV = 0;\\n  if (implemented?(ExtensionName::Smdbltrp))\\\n"
+"  \\ {\\n    if (xlen() == 64) {\\n      CSR[mstatus].MDT = 1'b0;\\n    } else {\\n   \\\n"
+"  \\   CSR[mstatush].MDT = 1'b0;\\n    }\\n  }\\n}\\nCSR[mnstatus].NMIE = 1'b1;\\nif (CSR[mnstatus].MNPP\\\n"
+"  \\ == 2'b00) {\\n  set_mode(PrivilegeMode::U);\\n} else if (CSR[mnstatus].MNPP == 2'b01)\\\n"
+"  \\ {\\n  set_mode(PrivilegeMode::S);\\n} else if (CSR[mnstatus].MNPP == 2'b11) {\\n\\\n"
+"  \\  set_mode(PrivilegeMode::M);\\n}\\nCSR[mnstatus].MNPP = implemented?(ExtensionName::U)\\\n"
+"  \\ ? 2'b00 : 2'b11;\\n$pc = $bits(CSR[mnepc]);\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_SMRNMI_MNRET_H

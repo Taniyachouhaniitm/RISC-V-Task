@@ -1,0 +1,42 @@
+$schema: inst_schema.json#
+kind: instruction
+name: ori
+long_name: Or immediate
+description: Or an immediate to the value in xs1, and store the result in xd
+definedBy: I
+assembly: xd, xs1, imm
+encoding:
+  match: '-----------------110-----0010011'
+  variables:
+  - name: imm
+    location: 31-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: true
+operation(): "if (implemented?(ExtensionName::Zicbop)) {\n  if (xd == 0) {\n    if\
+  \ (imm[4:0] == 0) {\n      # prefetch.i instruction\n      Bits<12> offset = {imm[11:5],\
+  \ xd};\n      prefetch_instruction(offset);\n    } else if (imm[4:0] == 1) {\n \
+  \     # prefetch.r instruction\n      Bits<12> offset = {imm[11:5], xd};\n     \
+  \ prefetch_read(offset);\n    } else if (imm[4:0] == 3) {\n      # prefetch.r instruction\n\
+  \      Bits<12> offset = {imm[11:5], xd};\n      prefetch_write(offset);\n    }\n\
+  \  }\n}\nX[xd] = X[xs1] | $signed(imm);\n"
+pseudoinstructions:
+- when: (xd == 0) && (imm[4:0] == 0)
+  to: prefetch.i offset
+- when: (xd == 0) && (imm[4:0] == 1)
+  to: prefetch.r offset
+- when: (xd == 0) && (imm[4:0] == 3)
+  to: prefetch.w offset
+sail(): "{\n  let xs1_val = X(xs1);\n  let immext : xlenbits = sign_extend(imm);\n\
+  \  let result : xlenbits = match op {\n    RISCV_ADDI  => xs1_val + immext,\n  \
+  \  RISCV_SLTI  => zero_extend(bool_to_bits(xs1_val <_s immext)),\n    RISCV_SLTIU\
+  \ => zero_extend(bool_to_bits(xs1_val <_u immext)),\n    RISCV_ANDI  => xs1_val\
+  \ & immext,\n    RISCV_ORI   => xs1_val | immext,\n    RISCV_XORI  => xs1_val ^\
+  \ immext\n  };\n  X(xd) = result;\n  RETIRE_SUCCESS\n}\n"

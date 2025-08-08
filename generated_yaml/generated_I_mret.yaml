@@ -1,0 +1,27 @@
+$schema: inst_schema.json#
+kind: instruction
+name: mret
+long_name: Machine Exception Return
+description: 'Returns from an exception in M-mode.
+
+  '
+assembly: ''
+definedBy: Sm
+access:
+  s: never
+  u: never
+  vs: never
+  vu: never
+encoding:
+  match: '00110000001000000000000001110011'
+operation(): "if (CSR[mstatus].MPP != 2'b11) {\n  CSR[mstatus].MPRV = 0;\n}\nif (implemented?(ExtensionName::Smdbltrp))\
+  \ {\n  if (xlen() == 64) {\n    CSR[mstatus].MDT = 1'b0;\n  } else {\n    CSR[mstatush].MDT\
+  \ = 1'b0;\n  }\n}\nCSR[mstatus].MIE = CSR[mstatus].MPIE;\nCSR[mstatus].MPIE = 1;\n\
+  if (CSR[mstatus].MPP == 2'b00) {\n  set_mode(PrivilegeMode::U);\n} else if (CSR[mstatus].MPP\
+  \ == 2'b01) {\n  set_mode(PrivilegeMode::S);\n} else if (CSR[mstatus].MPP == 2'b11)\
+  \ {\n  set_mode(PrivilegeMode::M);\n}\nCSR[mstatus].MPP = implemented?(ExtensionName::U)\
+  \ ? 2'b00 : 2'b11;\n$pc = $bits(CSR[mepc]);\n"
+sail(): "{\n  if   cur_privilege != Machine\n  then { handle_illegal(); RETIRE_FAIL\
+  \ }\n  else if not(ext_check_xret_priv (Machine))\n  then { ext_fail_xret_priv();\
+  \ RETIRE_FAIL }\n  else {\n    set_next_pc(exception_handler(cur_privilege, CTL_MRET(),\
+  \ PC));\n    RETIRE_SUCCESS\n  }\n}\n"

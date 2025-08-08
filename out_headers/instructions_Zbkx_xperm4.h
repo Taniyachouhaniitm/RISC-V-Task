@@ -1,0 +1,47 @@
+// Auto-generated from Zbkx\xperm4.yaml
+#ifndef INSTRUCTIONS_ZBKX_XPERM4_H
+#define INSTRUCTIONS_ZBKX_XPERM4_H
+
+const char* instructions_yaml_Zbkx_xperm4 = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: xperm4\n"
+"long_name: Crossbar permutation (nibbles)\n"
+"description: 'The xperm4 instruction operates on nibbles. The xs1 register contains\n"
+"  a vector of XLEN/4 4-bit\n"
+"\n"
+"  elements. The xs2 register contains a vector of XLEN/4 4-bit indexes. The result\n"
+"  is each element in\n"
+"\n"
+"  xs2 replaced by the indexed element in xs1, or zero if the index into xs2 is out\n"
+"  of bounds.\n"
+"\n"
+"  '\n"
+"definedBy: Zbkx\n"
+"assembly: xd, xs1, xs2\n"
+"encoding:\n"
+"  match: 0010100----------010-----0110011\n"
+"  variables:\n"
+"  - name: xs2\n"
+"    location: 24-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): \"XReg input1 = X[xs1];\\nXReg input2 = X[xs2];\\nXReg output = 0;\\n\\nfor(U32\\\n"
+"  \\ i=0; i<(xlen()-4); i = i+4) {\\n  XReg index = input2[i+3:i];\\n  if(4*index < xlen())\\\n"
+"  \\ {\\n    output[i+3:i] = input1[4*index+3:4*index];\\n  }\\n}\\n\\nX[xd] = output;\\n\"\n"
+"sail(): \"val xperm4_lookup : (bits(4), xlenbits) -> bits(4)\\nfunction xperm4_lookup\\\n"
+"  \\ (idx, lut) = {\\n  (lut >> (idx @ 0b00))[3..0]\\n}\\nfunction clause execute ( XPERM_4\\\n"
+"  \\ (rs2,rs1,rd)) = {\\n  result : xlenbits = EXTZ(0b0);\\n  foreach(i from 0 to xlen\\\n"
+"  \\ by 4) {\\n    result[i+3..i] = xperm4_lookup(X(rs2)[i+3..i], X(rs1));\\n  };\\n \\\n"
+"  \\ X(rd) = result;\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZBKX_XPERM4_H

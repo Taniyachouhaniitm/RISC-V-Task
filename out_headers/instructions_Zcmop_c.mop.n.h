@@ -1,0 +1,47 @@
+// Auto-generated from Zcmop\c.mop.n.yaml
+#ifndef INSTRUCTIONS_ZCMOP_C.MOP.N_H
+#define INSTRUCTIONS_ZCMOP_C.MOP.N_H
+
+const char* instructions_yaml_Zcmop_c.mop.n = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: c.mop.n\n"
+"long_name: Compressed May-Be-Operation\n"
+"description: C.MOP.n is encoded in the reserved encoding space corresponding to C.LUI\n"
+"  xn, 0. Unlike the MOPs defined in the Zimop extension, the C.MOP.n instructions\n"
+"  are defined to not write any register. Their encoding allows future extensions to\n"
+"  define them to read register x[n].\n"
+"definedBy: Zcmop\n"
+"assembly: ''\n"
+"encoding:\n"
+"  match: 01100---10000001\n"
+"  variables:\n"
+"  - name: n\n"
+"    location: 10-8\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"pseudoinstructions:\n"
+"- when: (n == 0)\n"
+"  to: c.mop.1\n"
+"- when: (n == 1)\n"
+"  to: c.mop.3\n"
+"- when: (n == 2)\n"
+"  to: c.mop.5\n"
+"- when: (n == 3)\n"
+"  to: c.mop.7\n"
+"- when: (n == 4)\n"
+"  to: c.mop.9\n"
+"- when: (n == 5)\n"
+"  to: c.mop.11\n"
+"- when: (n == 6)\n"
+"  to: c.mop.13\n"
+"- when: (n == 7)\n"
+"  to: c.mop.15\n"
+"operation(): ''\n"
+"";
+
+#endif // INSTRUCTIONS_ZCMOP_C.MOP.N_H

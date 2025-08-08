@@ -1,0 +1,47 @@
+// Auto-generated from C\c.andi.yaml
+#ifndef INSTRUCTIONS_C_C.ANDI_H
+#define INSTRUCTIONS_C_C.ANDI_H
+
+const char* instructions_yaml_C_c.andi = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: c.andi\n"
+"long_name: And immediate\n"
+"description: 'And an immediate to the value in xd, and store the result in xd.\n"
+"\n"
+"  The xd register index should be used as xd+8 (registers x8-x15).\n"
+"\n"
+"  C.ANDI expands into `andi xd, xd, imm`.\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - C\n"
+"  - Zca\n"
+"assembly: xd, imm\n"
+"encoding:\n"
+"  match: 100-10--------01\n"
+"  variables:\n"
+"  - name: imm\n"
+"    location: 12|6-2\n"
+"  - name: xd\n"
+"    location: 9-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): '# shamt is between 0-63\n"
+"\n"
+"  X[creg2reg(xd)] = X[creg2reg(xd)] & $signed(imm);\n"
+"\n"
+"  '\n"
+"sail(): \"{\\n  let rd_val = X(rd+8);\\n  let immext : xlenbits = sign_extend(imm);\\n\\\n"
+"  \\  let result : xlenbits = match op {\\n    RISCV_ADDI  => rd_val + immext,\\n   \\\n"
+"  \\ RISCV_SLTI  => zero_extend(bool_to_bits(rd_val <_s immext)),\\n    RISCV_SLTIU\\\n"
+"  \\ => zero_extend(bool_to_bits(rd_val <_u immext)),\\n    RISCV_ANDI  => rd_val &\\\n"
+"  \\ immext,\\n    RISCV_ORI   => rd_val | immext,\\n    RISCV_XORI  => rd_val ^ immext\\n\\\n"
+"  \\  };\\n  X(rd+8) = result;\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_C_C.ANDI_H

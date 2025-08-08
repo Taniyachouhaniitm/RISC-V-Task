@@ -1,0 +1,29 @@
+$schema: inst_schema.json#
+kind: instruction
+name: fmax.s
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: F
+assembly: fd, fs1, fs2
+encoding:
+  match: 0010100----------001-----1010011
+  variables:
+  - name: fs2
+    location: 24-20
+  - name: fs1
+    location: 19-15
+  - name: fd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: true
+operation(): ''
+sail(): "{\n  let rs1_val_S = F_or_X_S(rs1);\n  let rs2_val_S = F_or_X_S(rs2);\n\n\
+  \  let (fflags, rd_val) : (bits_fflags, bool) =\n      riscv_f32Le (rs1_val_S, rs2_val_S);\n\
+  \n  accrue_fflags(fflags);\n  X(rd) = zero_extend(bool_to_bits(rd_val));\n  RETIRE_SUCCESS\n\
+  }\n"

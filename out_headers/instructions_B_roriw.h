@@ -1,0 +1,48 @@
+// Auto-generated from B\roriw.yaml
+#ifndef INSTRUCTIONS_B_RORIW_H
+#define INSTRUCTIONS_B_RORIW_H
+
+const char* instructions_yaml_B_roriw = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: roriw\n"
+"long_name: Rotate right word (Immediate)\n"
+"description: 'Performs a rotate right on the least-significant word of xs1 by the\n"
+"  amount in\n"
+"\n"
+"  the least-significant log2(XLEN) bits of shamt. The resulting word value is sign-extended\n"
+"  by\n"
+"\n"
+"  copying bit 31 to all of the more-significant bits.\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - Zbb\n"
+"  - Zbkb\n"
+"assembly: xd, xs1, shamt\n"
+"base: 64\n"
+"encoding:\n"
+"  match: 0110000----------101-----0011011\n"
+"  variables:\n"
+"  - name: shamt\n"
+"    location: 24-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: true\n"
+"operation(): \"if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\\n  raise\\\n"
+"  \\ (ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\nXReg xs1_word =\\\n"
+"  \\ X[xs1][31:0];\\n\\nXReg unextended_result = (X[xs1] >> shamt) | (X[xs1] << (32 -\\\n"
+"  \\ shamt));\\nX[xd] = {{32{unextended_result[31]}}, unextended_result};\\n\"\n"
+"sail(): \"{\\n  let rs1_val = (X(rs1))[31..0];\\n  let result : xlenbits = sign_extend(rs1_val\\\n"
+"  \\ >>> shamt);\\n  X(rd) = result;\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_B_RORIW_H

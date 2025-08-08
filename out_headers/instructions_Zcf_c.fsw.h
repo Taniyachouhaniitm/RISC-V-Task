@@ -1,0 +1,47 @@
+// Auto-generated from Zcf\c.fsw.yaml
+#ifndef INSTRUCTIONS_ZCF_C.FSW_H
+#define INSTRUCTIONS_ZCF_C.FSW_H
+
+const char* instructions_yaml_Zcf_c.fsw = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: c.fsw\n"
+"long_name: Store single-precision\n"
+"description: 'Stores a single precision floating-point value in register fs2 to memory.\n"
+"\n"
+"  It computes an effective address by adding the zero-extended offset, scaled by 4,\n"
+"\n"
+"  to the base address in register xs1.\n"
+"\n"
+"  It expands to `fsw` `fs2, offset(xs1)`.\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - allOf:\n"
+"    - C\n"
+"    - F\n"
+"  - Zcf\n"
+"base: 32\n"
+"assembly: fs2, imm(xs1)\n"
+"encoding:\n"
+"  match: 111-----------00\n"
+"  variables:\n"
+"  - name: imm\n"
+"    location: 5|12-10|6\n"
+"    left_shift: 2\n"
+"  - name: fs2\n"
+"    location: 4-2\n"
+"  - name: xs1\n"
+"    location: 9-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::C) && (CSR[misa].C == 1'b0)) {\\n  raise(ExceptionCode::IllegalInstruction,\\\n"
+"  \\ mode(), $encoding);\\n}\\n\\nXReg virtual_address = X[creg2reg(xs1)] + imm;\\n\\nwrite_memory<32>(virtual_address,\\\n"
+"  \\ X[creg2reg(fs2)][31:0], $encoding);\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZCF_C.FSW_H

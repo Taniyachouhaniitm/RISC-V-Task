@@ -1,0 +1,49 @@
+$schema: inst_schema.json#
+kind: instruction
+name: fcvt.s.h
+long_name: Convert single-precision float to a half-precision float
+definedBy:
+  allOf:
+  - Zfh
+  - Zfhmin
+assembly: fd, fs1, rm
+description: 'Converts a single-precision number in floating-point register _fs1_
+  into a half-precision floating-point number in
+
+  floating-point register _fd_.
+
+
+  `fcvt.s.h` will never round, and so the ''rm'' field is effectively ignored.
+
+  '
+encoding:
+  match: 010000000010-------------1010011
+  variables:
+  - name: fs1
+    location: 19-15
+  - name: rm
+    location: 14-12
+  - name: fd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+operation(): "check_f_ok($encoding);\n\nBits<32> sp_value = f[fs1][31:0];\n\nBits<1>\
+  \ sign = sp_value[31];\nBits<8> exp = sp_value[30:23];\nBits<23> frac = sp_value[22:0];\n\
+  \nif (exp == 0xFF) {\n  if (frac != 0) {\n    if ((sp_value & 0x00400000) != 0)\
+  \ {\n      set_fp_flag(FpFlag::NV);\n    }\n    f[fd] = nan_box<16, FLEN>(HP_CANONICAL_NAN);\n\
+  \  } else {\n    f[fd] = nan_box<16, FLEN>(packToF16UI( sign, 0x1F, 0 ));\n  }\n\
+  } else {\n\n  # frac is a 24-bit significand, the bottom 9 bits LSB are extracted\
+  \ and OR-red\n  # into a sticky flag, the top 15 MSBs are extracted, the LSB of\
+  \ this top slice\n  # is OR-red with the sticky\n  Bits<16> frac16 = (frac >> 9)\
+  \ | ((frac & 0x1ff) != 0 ? 1 : 0);\n  if ((exp | frac16) == 0) {\n    f[fd] = nan_box<16,\
+  \ FLEN>(packToF16UI( sign, 0, 0 ));\n  } else {\n    assert(false, \"TODO: implement\
+  \ roundPackToF16\");\n    # f[fd] = soffloat_roundPackToF16(sign, exp - 0x71, frac16\
+  \ | 0x4000);\n  }\n\n}\n\nmark_f_state_dirty();\n"
+sail(): "{\n  assert(sizeof(xlen) >= 64);\n  let rs1_val_LU = X(rs1)[63..0];\n  match\
+  \ (select_instr_or_fcsr_rm (rm)) {\n    None() => { handle_illegal(); RETIRE_FAIL\
+  \ },\n    Some(rm') => {\n      let rm_3b = encdec_rounding_mode(rm');\n      let\
+  \ (fflags, rd_val_H) = riscv_ui64ToF16 (rm_3b, rs1_val_LU);\n\n      accrue_fflags(fflags);\n\
+  \      F_or_X_H(rd) = rd_val_H;\n      RETIRE_SUCCESS\n    }\n  }\n}\n"

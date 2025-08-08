@@ -1,0 +1,44 @@
+$schema: inst_schema.json#
+kind: instruction
+name: fcvtmod.w.d
+long_name: Floating-point Convert Double-precision to Word with Modulo
+description:
+- id: inst-fcvtmod.w.d-behaviour
+  normative: false
+  text: "`fcvtmod.w.d` always rounds towards zero. Bits 31:0 are taken from the rounded,\
+    \ unbounded two's\ncomplement result, then sign-extended to XLEN bits and written\
+    \ to integer register `xd`.\xC2\xB1\xE2\u02C6\u017E and\nNaN are converted to\
+    \ zero.\n\nFloating-point exception flags are raised the same as they would be\
+    \ for FCVT.W.D with the same input\noperand.\n\nThis instruction is only provided\
+    \ if the D extension is implemented. It is encoded like FCVT.W.D, but\nwith the\
+    \ `xs2` field set to 8 and the `rm` field set to 1 (RTZ). Other `rm` values are\
+    \ reserved.\n"
+definedBy:
+  allOf:
+  - D
+  - Zfa
+assembly: xd, fs1, rm
+encoding:
+  match: 110000101000-------------1010011
+  variables:
+  - name: fs1
+    location: 19-15
+  - name: rm
+    location: 14-12
+    not:
+    - 0
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''

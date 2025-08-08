@@ -1,0 +1,45 @@
+// Auto-generated from Zbb\ctzw.yaml
+#ifndef INSTRUCTIONS_ZBB_CTZW_H
+#define INSTRUCTIONS_ZBB_CTZW_H
+
+const char* instructions_yaml_Zbb_ctzw = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: ctzw\n"
+"long_name: Count trailing zero bits in word\n"
+"description: 'Counts the number of 0''s before the first 1,\n"
+"\n"
+"  starting at the least-significant bit (i.e., 0) and progressing\n"
+"\n"
+"  to the most-significant bit of the least-significant word (i.e., 31). Accordingly,\n"
+"  if the\n"
+"\n"
+"  least-significant word is 0, the output is 32, and if the least-significant bit\n"
+"\n"
+"  of the input is a 1, the output is 0.\n"
+"\n"
+"  '\n"
+"definedBy: Zbb\n"
+"base: 64\n"
+"assembly: xd, xs1\n"
+"encoding:\n"
+"  match: 011000000001-----001-----0011011\n"
+"  variables:\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\\n  raise\\\n"
+"  \\ (ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\nX[xd] = lowest_set_bit(X[xs1][31:0]);\\n\"\n"
+"sail(): \"{\\n  let rs1_val = X(rs1);\\n  result : nat = 0;\\n  done : bool = false;\\n\\\n"
+"  \\  foreach (i from 0 to 31)\\n    if not(done) then if rs1_val[i] == bitzero\\n  \\\n"
+"  \\                  then result = result + 1\\n                    else done = true;\\n\\\n"
+"  \\  X(rd) = to_bits(sizeof(xlen), result);\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZBB_CTZW_H

@@ -1,0 +1,47 @@
+// Auto-generated from Zcd\c.fld.yaml
+#ifndef INSTRUCTIONS_ZCD_C.FLD_H
+#define INSTRUCTIONS_ZCD_C.FLD_H
+
+const char* instructions_yaml_Zcd_c.fld = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: c.fld\n"
+"long_name: Load double-precision\n"
+"description: 'Loads a double precision floating-point value from memory into register\n"
+"  fd.\n"
+"\n"
+"  It computes an effective address by adding the zero-extended offset, scaled by 8,\n"
+"\n"
+"  to the base address in register xs1.\n"
+"\n"
+"  It expands to `fld` `fd, offset(xs1)`.\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - allOf:\n"
+"    - C\n"
+"    - D\n"
+"  - Zcd\n"
+"assembly: fd, imm(xs1)\n"
+"encoding:\n"
+"  match: 001-----------00\n"
+"  variables:\n"
+"  - name: imm\n"
+"    location: 6-5|12-10\n"
+"    left_shift: 3\n"
+"  - name: fd\n"
+"    location: 4-2\n"
+"  - name: xs1\n"
+"    location: 9-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::C) && (CSR[misa].C == 1'b0)) {\\n  raise(ExceptionCode::IllegalInstruction,\\\n"
+"  \\ mode(), $encoding);\\n}\\n\\nXReg virtual_address = X[creg2reg(xs1)] + imm;\\n\\nf[fd]\\\n"
+"  \\ = sext(read_memory<64>(virtual_address, $encoding), 64);\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZCD_C.FLD_H

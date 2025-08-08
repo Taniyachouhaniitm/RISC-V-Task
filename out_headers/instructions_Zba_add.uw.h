@@ -1,0 +1,47 @@
+// Auto-generated from Zba\add.uw.yaml
+#ifndef INSTRUCTIONS_ZBA_ADD.UW_H
+#define INSTRUCTIONS_ZBA_ADD.UW_H
+
+const char* instructions_yaml_Zba_add.uw = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: add.uw\n"
+"long_name: Add unsigned word\n"
+"base: 64\n"
+"description: 'Performs an XLEN-wide addition between xs2 and the\n"
+"\n"
+"  zero-extended least-significant word of xs1.\n"
+"\n"
+"  '\n"
+"definedBy: Zba\n"
+"assembly: xd, xs1, xs2\n"
+"format:\n"
+"  $inherits:\n"
+"  - inst_subtype/R/R-x.yaml#/data\n"
+"  opcodes:\n"
+"    funct7:\n"
+"      display_name: ADD.UW\n"
+"      value: 4\n"
+"    funct3:\n"
+"      display_name: ADD.UW\n"
+"      value: 0\n"
+"    opcode:\n"
+"      $inherits: inst_opcode/OP-32.yaml#/data\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"pseudoinstructions:\n"
+"- when: xs2 == 0\n"
+"  to: zext.w xd, xs1\n"
+"operation(): \"if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\\n  raise\\\n"
+"  \\ (ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\nX[xd] = X[xs2] +\\\n"
+"  \\ X[xs1][31:0];\\n\"\n"
+"sail(): \"{\\n  let rs1_val = X(rs1);\\n  let rs2_val = X(rs2);\\n  let shamt : bits(2)\\\n"
+"  \\ = match op {\\n    RISCV_ADDUW    => 0b00,\\n    RISCV_SH1ADDUW => 0b01,\\n    RISCV_SH2ADDUW\\\n"
+"  \\ => 0b10,\\n    RISCV_SH3ADDUW => 0b11\\n  };\\n  let result : xlenbits = (zero_extend(rs1_val[31..0])\\\n"
+"  \\ << shamt) + rs2_val;\\n  X(rd) = result;\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZBA_ADD.UW_H

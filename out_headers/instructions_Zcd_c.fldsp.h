@@ -1,0 +1,47 @@
+// Auto-generated from Zcd\c.fldsp.yaml
+#ifndef INSTRUCTIONS_ZCD_C.FLDSP_H
+#define INSTRUCTIONS_ZCD_C.FLDSP_H
+
+const char* instructions_yaml_Zcd_c.fldsp = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: c.fldsp\n"
+"long_name: Load doubleword into floating-point register from stack\n"
+"description: 'Loads a double-precision floating-point value from memory into floating-point\n"
+"  register fd.\n"
+"\n"
+"  It computes its effective address by adding the zero-extended offset, scaled by\n"
+"  8,\n"
+"\n"
+"  to the stack pointer, x2.\n"
+"\n"
+"  It expands to `fld` `fd, offset(x2)`.\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - allOf:\n"
+"    - C\n"
+"    - D\n"
+"  - Zcd\n"
+"assembly: fd, imm(sp)\n"
+"encoding:\n"
+"  match: 001-----------10\n"
+"  variables:\n"
+"  - name: imm\n"
+"    location: 4-2|12|6-5\n"
+"    left_shift: 3\n"
+"  - name: fd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::C) && (CSR[misa].C == 1'b0)) {\\n  raise(ExceptionCode::IllegalInstruction,\\\n"
+"  \\ mode(), $encoding);\\n}\\nif (implemented?(ExtensionName::D) && (CSR[misa].D ==\\\n"
+"  \\ 1'b0)) {\\n  raise(ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\n\\\n"
+"  XReg virtual_address = X[2] + imm;\\n\\nf[fd] = read_memory<64>(virtual_address, $encoding);\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZCD_C.FLDSP_H

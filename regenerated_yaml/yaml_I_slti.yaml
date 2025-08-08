@@ -1,0 +1,36 @@
+$schema: inst_schema.json#
+kind: instruction
+name: slti
+long_name: Set on less than immediate
+description: 'Places the value 1 in register `xd` if register `xs1` is less than the
+  sign-extended immediate
+
+  when both are treated as signed numbers, else 0 is written to `xd`.
+
+  '
+definedBy: I
+assembly: xd, xs1, imm
+encoding:
+  match: '-----------------010-----0010011'
+  variables:
+  - name: imm
+    location: 31-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: true
+operation(): 'X[xd] = ($signed(X[xs1]) < $signed(imm)) ? ''1 : ''0;
+
+  '
+sail(): "{\n  let xs1_val = X(xs1);\n  let immext : xlenbits = sign_extend(imm);\n\
+  \  let result : xlenbits = match op {\n    RISCV_ADDI  => xs1_val + immext,\n  \
+  \  RISCV_SLTI  => zero_extend(bool_to_bits(xs1_val <_s immext)),\n    RISCV_SLTIU\
+  \ => zero_extend(bool_to_bits(xs1_val <_u immext)),\n    RISCV_ANDI  => xs1_val\
+  \ & immext,\n    RISCV_ORI   => xs1_val | immext,\n    RISCV_XORI  => xs1_val ^\
+  \ immext\n  };\n  X(xd) = result;\n  RETIRE_SUCCESS\n}\n"

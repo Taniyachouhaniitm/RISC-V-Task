@@ -1,0 +1,47 @@
+// Auto-generated from Zbkx\xperm8.yaml
+#ifndef INSTRUCTIONS_ZBKX_XPERM8_H
+#define INSTRUCTIONS_ZBKX_XPERM8_H
+
+const char* instructions_yaml_Zbkx_xperm8 = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: xperm8\n"
+"long_name: Crossbar permutation (bytes)\n"
+"description: 'The xperm8 instruction operates on bytes. The xs1 register contains\n"
+"  a vector of XLEN/8 8-bit\n"
+"\n"
+"  elements. The xs2 register contains a vector of XLEN/8 8-bit indexes. The result\n"
+"  is each element in\n"
+"\n"
+"  xs2 replaced by the indexed element in xs1, or zero if the index into xs2 is out\n"
+"  of bounds.\n"
+"\n"
+"  '\n"
+"definedBy: Zbkx\n"
+"assembly: xd, xs1, xs2\n"
+"encoding:\n"
+"  match: 0010100----------100-----0110011\n"
+"  variables:\n"
+"  - name: xs2\n"
+"    location: 24-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): \"XReg input1 = X[xs1];\\nXReg input2 = X[xs2];\\nXReg output = 0;\\n\\nfor(U32\\\n"
+"  \\ i=0; i<(xlen()-8); i = i+8) {\\n  XReg index = input2[i+7:i];\\n  if(8*index < xlen())\\\n"
+"  \\ {\\n    output[i+7:i] = input1[8*index+7:8*index];\\n  }\\n}\\n\\nX[xd] = output;\\n\"\n"
+"sail(): \"val xperm8_lookup : (bits(8), xlenbits) -> bits(8)\\nfunction xperm8_lookup\\\n"
+"  \\ (idx, lut) = {\\n  (lut >> (idx @ 0b00))[7..0]\\n}\\nfunction clause execute ( XPERM_8\\\n"
+"  \\ (rs2,rs1,rd)) = {\\n  result : xlenbits = EXTZ(0b0);\\n  foreach(i from 0 to xlen\\\n"
+"  \\ by 8) {\\n    result[i+7..i] = xperm8_lookup(X(rs2)[i+7..i], X(rs1));\\n  };\\n \\\n"
+"  \\ X(rd) = result;\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZBKX_XPERM8_H

@@ -1,0 +1,55 @@
+$schema: inst_schema.json#
+kind: instruction
+name: csrrw
+long_name: Atomic Read/Write CSR
+description: 'Atomically swap values in the CSRs and integer registers.
+
+
+  Read the old value of the CSR, zero-extends the value to `XLEN` bits,
+
+  and then write it to integer register xd.
+
+  The initial value in xs1 is written to the CSR.
+
+  If `xd=x0`, then the instruction shall not read the CSR and shall not
+
+  cause any of the side effects that might occur on a CSR read.
+
+  '
+definedBy: Zicsr
+assembly: xd, csr, xs1
+encoding:
+  match: '-----------------001-----1110011'
+  variables:
+  - name: csr
+    location: 31-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+pseudoinstructions:
+- when: xd == 0
+  to: csrw csr,xs1
+operation(): "Csr csr_handle = direct_csr_lookup(csr);\n\nBits<MXLEN> initial_value\
+  \ = X[xs1];\n\n# permission checks\nif (csr_handle.valid == false) {\n  unimplemented_csr($encoding);\n\
+  } else if (!compatible_mode?(csr_handle.mode, mode())) {\n  raise (ExceptionCode::IllegalInstruction,\
+  \ mode(), $encoding);\n} else if (csr_handle.writable == false) {\n  raise (ExceptionCode::IllegalInstruction,\
+  \ mode(), $encoding);\n}\n\nif (xd != 0) {\n  X[xd] = csr_sw_read(csr_handle);\n\
+  }\n\n# writes the value in X[xs1] to the CSR,\n# performing any WARL transformations\
+  \ first\ncsr_sw_write(csr_handle, initial_value);\n"
+sail(): "{\n  let rs1_val : xlenbits = if is_imm then zero_extend(rs1) else X(rs1);\n\
+  \  let isWrite : bool = match op {\n    CSRRW  => true,\n    _      => if is_imm\
+  \ then unsigned(rs1_val) != 0 else unsigned(rs1) != 0\n  };\n  if not(check_CSR(csr,\
+  \ cur_privilege, isWrite))\n  then { handle_illegal(); RETIRE_FAIL }\n  else if\
+  \ not(ext_check_CSR(csr, cur_privilege, isWrite))\n  then { ext_check_CSR_fail();\
+  \ RETIRE_FAIL }\n  else {\n    let csr_val = readCSR(csr); /* could have side-effects,\
+  \ so technically shouldn't perform for CSRW[I] with rd == 0 */\n    if isWrite then\
+  \ {\n      let new_val : xlenbits = match op {\n        CSRRW => rs1_val,\n    \
+  \    CSRRS => csr_val | rs1_val,\n        CSRRC => csr_val & ~(rs1_val)\n      };\n\
+  \      writeCSR(csr, new_val)\n    };\n    X(rd) = csr_val;\n    RETIRE_SUCCESS\n\
+  \  }\n}\n"

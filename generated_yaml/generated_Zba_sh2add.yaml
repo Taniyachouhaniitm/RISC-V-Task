@@ -1,0 +1,30 @@
+$schema: inst_schema.json#
+kind: instruction
+name: sh2add
+long_name: Shift left by 2 and add
+description: 'Shifts `xs1` to the left by 2 places and adds it to `xs2`.
+
+  '
+definedBy: Zba
+assembly: xd, xs1, xs2
+encoding:
+  match: 0010000----------100-----0110011
+  variables:
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+operation(): "if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\n  raise\
+  \ (ExceptionCode::IllegalInstruction, mode(), $encoding);\n}\n\nX[xd] = X[xs2] +\
+  \ (X[xs1] << 2);\n"
+sail(): "{\n  let rs1_val = X(rs1);\n  let rs2_val = X(rs2);\n  let shamt : bits(2)\
+  \ = match op {\n    RISCV_SH1ADD => 0b01,\n    RISCV_SH2ADD => 0b10,\n    RISCV_SH3ADD\
+  \ => 0b11\n  };\n  let result : xlenbits = (rs1_val << shamt) + rs2_val;\n  X(rd)\
+  \ = result;\n  RETIRE_SUCCESS\n}\n"

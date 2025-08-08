@@ -1,0 +1,45 @@
+// Auto-generated from F\fcvt.l.s.yaml
+#ifndef INSTRUCTIONS_F_FCVT.L.S_H
+#define INSTRUCTIONS_F_FCVT.L.S_H
+
+const char* instructions_yaml_F_fcvt.l.s = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: fcvt.l.s\n"
+"long_name: Floating-point Convert Single-precision to Long\n"
+"description:\n"
+"- id: inst-fcvt.l.s-behaviour\n"
+"  normative: false\n"
+"  text: '`fcvt.l.s` converts a floating-point number in floating-point register `fs1`\n"
+"    to a signed\n"
+"\n"
+"    64-bit integer, in integer register `xd`.\n"
+"\n"
+"    '\n"
+"definedBy: F\n"
+"base: 64\n"
+"assembly: xd, fs1, rm\n"
+"encoding:\n"
+"  match: 110000000010-------------1010011\n"
+"  variables:\n"
+"  - name: fs1\n"
+"    location: 19-15\n"
+"  - name: rm\n"
+"    location: 14-12\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: true\n"
+"operation(): ''\n"
+"sail(): \"{\\n  assert(sizeof(xlen) >= 64);\\n  let rs1_val_LU = X(rs1)[63..0];\\n  match\\\n"
+"  \\ (select_instr_or_fcsr_rm (rm)) {\\n    None() => { handle_illegal(); RETIRE_FAIL\\\n"
+"  \\ },\\n    Some(rm') => {\\n      let rm_3b = encdec_rounding_mode(rm');\\n      let\\\n"
+"  \\ (fflags, rd_val_S) = riscv_ui64ToF32 (rm_3b, rs1_val_LU);\\n\\n      accrue_fflags(fflags);\\n\\\n"
+"  \\      F_or_X_S(rd) = rd_val_S;\\n      RETIRE_SUCCESS\\n    }\\n  }\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_F_FCVT.L.S_H

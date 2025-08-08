@@ -1,0 +1,46 @@
+// Auto-generated from Zalasr\lb.aq.yaml
+#ifndef INSTRUCTIONS_ZALASR_LB.AQ_H
+#define INSTRUCTIONS_ZALASR_LB.AQ_H
+
+const char* instructions_yaml_Zalasr_lb.aq = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: lb.aq\n"
+"long_name: No synopsis available\n"
+"description: 'No description available.\n"
+"\n"
+"  '\n"
+"definedBy: Zalasr\n"
+"assembly: xd, (xs1)\n"
+"encoding:\n"
+"  match: 001101000000-----000-----0101111\n"
+"  variables:\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): ''\n"
+"sail(): \"{\\n  let offset : xlenbits = sign_extend(imm);\\n  /* Get the address, X(rs1)\\\n"
+"  \\ + offset.\\n     Some extensions perform additional checks on address validity.\\\n"
+"  \\ */\\n  match ext_data_get_addr(rs1, offset, Read(Data), width) {\\n    Ext_DataAddr_Error(e)\\\n"
+"  \\  => { ext_handle_data_check_error(e); RETIRE_FAIL },\\n    Ext_DataAddr_OK(vaddr)\\\n"
+"  \\ =>\\n      if   check_misaligned(vaddr, width)\\n      then { handle_mem_exception(vaddr,\\\n"
+"  \\ E_Load_Addr_Align()); RETIRE_FAIL }\\n      else match translateAddr(vaddr, Read(Data))\\\n"
+"  \\ {\\n        TR_Failure(e, _) => { handle_mem_exception(vaddr, e); RETIRE_FAIL },\\n\\\n"
+"  \\        TR_Address(paddr, _) =>\\n          match (width) {\\n            BYTE =>\\n\\\n"
+"  \\              process_load(rd, vaddr, mem_read(Read(Data), paddr, 1, aq, rl, false),\\\n"
+"  \\ is_unsigned),\\n            HALF =>\\n              process_load(rd, vaddr, mem_read(Read(Data),\\\n"
+"  \\ paddr, 2, aq, rl, false), is_unsigned),\\n            WORD =>\\n              process_load(rd,\\\n"
+"  \\ vaddr, mem_read(Read(Data), paddr, 4, aq, rl, false), is_unsigned),\\n        \\\n"
+"  \\    DOUBLE if sizeof(xlen) >= 64 =>\\n              process_load(rd, vaddr, mem_read(Read(Data),\\\n"
+"  \\ paddr, 8, aq, rl, false), is_unsigned),\\n            _ => report_invalid_width(__FILE__,\\\n"
+"  \\ __LINE__, width, \\\"load\\\")\\n          }\\n      }\\n  }\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZALASR_LB.AQ_H

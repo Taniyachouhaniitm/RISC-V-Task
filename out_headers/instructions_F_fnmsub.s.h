@@ -1,0 +1,48 @@
+// Auto-generated from F\fnmsub.s.yaml
+#ifndef INSTRUCTIONS_F_FNMSUB.S_H
+#define INSTRUCTIONS_F_FNMSUB.S_H
+
+const char* instructions_yaml_F_fnmsub.s = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: fnmsub.s\n"
+"long_name: No synopsis available\n"
+"description: 'No description available.\n"
+"\n"
+"  '\n"
+"definedBy: F\n"
+"assembly: fd, fs1, fs2, fs3, rm\n"
+"encoding:\n"
+"  match: '-----00------------------1001011'\n"
+"  variables:\n"
+"  - name: fs3\n"
+"    location: 31-27\n"
+"  - name: fs2\n"
+"    location: 24-20\n"
+"  - name: fs1\n"
+"    location: 19-15\n"
+"  - name: rm\n"
+"    location: 14-12\n"
+"  - name: fd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: true\n"
+"operation(): ''\n"
+"sail(): \"{\\n  let rs1_val_32b = F_or_X_S(rs1);\\n  let rs2_val_32b = F_or_X_S(rs2);\\n\\\n"
+"  \\  let rs3_val_32b = F_or_X_S(rs3);\\n  match (select_instr_or_fcsr_rm (rm)) {\\n\\\n"
+"  \\    None() => { handle_illegal(); RETIRE_FAIL },\\n    Some(rm') => {\\n      let\\\n"
+"  \\ rm_3b = encdec_rounding_mode(rm');\\n      let (fflags, rd_val_32b) : (bits(5),\\\n"
+"  \\ bits(32)) =\\n        match op {\\n          FMADD_S  => riscv_f32MulAdd (rm_3b,\\\n"
+"  \\ rs1_val_32b, rs2_val_32b, rs3_val_32b),\\n          FMSUB_S  => riscv_f32MulAdd\\\n"
+"  \\ (rm_3b, rs1_val_32b, rs2_val_32b, negate_S (rs3_val_32b)),\\n          FNMSUB_S\\\n"
+"  \\ => riscv_f32MulAdd (rm_3b, negate_S (rs1_val_32b), rs2_val_32b, rs3_val_32b),\\n\\\n"
+"  \\          FNMADD_S => riscv_f32MulAdd (rm_3b, negate_S (rs1_val_32b), rs2_val_32b,\\\n"
+"  \\ negate_S (rs3_val_32b))\\n        };\\n      accrue_fflags(fflags);\\n      F_or_X_S(rd)\\\n"
+"  \\ = rd_val_32b;\\n      RETIRE_SUCCESS\\n    }\\n  }\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_F_FNMSUB.S_H

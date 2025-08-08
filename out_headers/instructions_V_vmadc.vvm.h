@@ -1,0 +1,48 @@
+// Auto-generated from V\vmadc.vvm.yaml
+#ifndef INSTRUCTIONS_V_VMADC.VVM_H
+#define INSTRUCTIONS_V_VMADC.VVM_H
+
+const char* instructions_yaml_V_vmadc.vvm = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: vmadc.vvm\n"
+"long_name: No synopsis available\n"
+"description: 'No description available.\n"
+"\n"
+"  '\n"
+"definedBy: V\n"
+"assembly: vd, vs2, vs1, v0\n"
+"encoding:\n"
+"  match: 0100010----------000-----1010111\n"
+"  variables:\n"
+"  - name: vs2\n"
+"    location: 24-20\n"
+"  - name: vs1\n"
+"    location: 19-15\n"
+"  - name: vd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): ''\n"
+"sail(): \"{\\n  let SEW      = get_sew();\\n  let LMUL_pow = get_lmul_pow();\\n  let num_elem\\\n"
+"  \\ = get_num_elem(LMUL_pow, SEW);\\n\\n  if illegal_vd_unmasked() then { handle_illegal();\\\n"
+"  \\ return RETIRE_FAIL };\\n\\n  let 'n = num_elem;\\n  let 'm = SEW;\\n\\n  let vm_val\\\n"
+"  \\  : vector('n, dec, bool)     = read_vmask_carry(num_elem, 0b0, 0b00000);\\n  let\\\n"
+"  \\ vs1_val : vector('n, dec, bits('m)) = read_vreg(num_elem, SEW, LMUL_pow, vs1);\\n\\\n"
+"  \\  let vs2_val : vector('n, dec, bits('m)) = read_vreg(num_elem, SEW, LMUL_pow,\\\n"
+"  \\ vs2);\\n  let vd_val  : vector('n, dec, bool)     = read_vmask(num_elem, 0b0, vd);\\n\\\n"
+"  \\  result      : vector('n, dec, bool)     = undefined;\\n  mask        : vector('n,\\\n"
+"  \\ dec, bool)     = undefined;\\n\\n  (result, mask) = init_masked_result_carry(num_elem,\\\n"
+"  \\ SEW, LMUL_pow, vd_val);\\n\\n  foreach (i from 0 to (num_elem - 1)) {\\n    if mask[i]\\\n"
+"  \\ then {\\n      let res : bool = match funct6 {\\n        VVM_VMADC    => unsigned(vs2_val[i])\\\n"
+"  \\ + unsigned(vs1_val[i]) + unsigned(bool_to_bits(vm_val[i])) > 2 ^ SEW - 1,\\n  \\\n"
+"  \\      VVM_VMSBC    => unsigned(vs2_val[i]) - unsigned(vs1_val[i]) - unsigned(bool_to_bits(vm_val[i]))\\\n"
+"  \\ < 0\\n      };\\n      result[i] = res\\n    }\\n  };\\n\\n  write_vmask(num_elem, vd,\\\n"
+"  \\ result);\\n  vstart = zeros();\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_V_VMADC.VVM_H

@@ -1,0 +1,27 @@
+$schema: inst_schema.json#
+kind: instruction
+name: brev8
+long_name: Reverse bits in bytes
+description: 'Reverses the order of the bits in every byte of a register.
+
+  '
+definedBy: Zbkb
+assembly: xd, xs1
+encoding:
+  match: 011010000111-----101-----0010011
+  variables:
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): "XReg input = X[xs1];\nXReg output = 0;\n\nfor(U32 i=0; i<(xlen()-8);\
+  \ i = i+8) {\n  for(U32 j=0; j<8; j = j+1) {\n    output[(i*8)+(7-j)] = input[(i*8)+j];\n\
+  \  }\n}\n\nX[xd] = output;\n"
+sail(): "result : xlenbits = EXTZ(0b0);\nforeach (i from 0 to sizeof(xlen) by 8) {\n\
+  \  result[i+7..i] = reverse_bits_in_byte(X(rs1)[i+7..i]);\n};\nX(rd) = result;\n"

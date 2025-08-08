@@ -1,0 +1,40 @@
+$schema: inst_schema.json#
+kind: instruction
+name: addw
+long_name: Add word
+description: 'Add the 32-bit values in xs1 to xs2, and store the sign-extended result
+  in xd.
+
+  Any overflow is thrown away.
+
+  '
+definedBy: I
+base: 64
+assembly: xd, xs1, xs2
+encoding:
+  match: 0000000----------000-----0111011
+  variables:
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: true
+operation(): 'XReg operand1 = sext(X[xs1], 31);
+
+  XReg operand2 = sext(X[xs2], 31);
+
+  X[xd] = sext(operand1 + operand2, 31);
+
+  '
+sail(): "{\n  let xs1_val = (X(xs1))[31..0];\n  let xs2_val = (X(xs2))[31..0];\n \
+  \ let result : bits(32) = match op {\n    RISCV_ADDW => xs1_val + xs2_val,\n   \
+  \ RISCV_SUBW => xs1_val - xs2_val,\n    RISCV_SLLW => xs1_val << (xs2_val[4..0]),\n\
+  \    RISCV_SRLW => xs1_val >> (xs2_val[4..0]),\n    RISCV_SRAW => shift_right_arith32(xs1_val,\
+  \ xs2_val[4..0])\n  };\n  X(xd) = sign_extend(result);\n  RETIRE_SUCCESS\n}\n"

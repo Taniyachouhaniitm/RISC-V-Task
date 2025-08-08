@@ -1,0 +1,48 @@
+$schema: inst_schema.json#
+kind: instruction
+name: sinval.vma
+long_name: Invalidate cached address translations
+definedBy: Svinval
+encoding:
+  match: 0001011----------000000001110011
+  variables:
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+description: The `sinval.vma` instruction invalidates any address-translation cache
+  entries that an `sfence.vma` instruction with the same values of xs1 and xs2 would
+  invalidate. However, unlike `sfence.vma`, `sinval.vma` instructions are only ordered
+  with respect to `sfence.vma`, `sfence.w.inval`, and `sfence.inval.ir` instructions
+  as defined below.
+access:
+  s: sometimes
+  u: never
+  vs: sometimes
+  vu: never
+assembly: xs1, xs2
+operation(): "XReg vaddr = X[xs1];\nBits<ASID_WIDTH> asid = X[xs2][ASID_WIDTH-1:0];\n\
+  \nif (CSR[mstatus].TVM == 1 &&\n    ((mode() == PrivilegeMode::S) || (mode() ==\
+  \ PrivilegeMode::VS))) {\n  raise(ExceptionCode::IllegalInstruction, mode(), $encoding);\n\
+  }\n\nif (CSR[misa].H == 1 && CSR[hstatus].VTVM == 1 && mode() == PrivilegeMode::VS)\
+  \ {\n  raise (ExceptionCode::VirtualInstruction, mode(), $encoding);\n}\n\nif (mode()\
+  \ == PrivilegeMode::U) {\n  raise (ExceptionCode::IllegalInstruction, mode(), $encoding);\n\
+  }\n\nif (CSR[misa].H == 1 && mode() == PrivilegeMode::VU) {\n  raise (ExceptionCode::VirtualInstruction,\
+  \ mode(), $encoding);\n}\n\n# note: this will default to \"all\"\nVmaOrderType vma_type;\n\
+  if (CSR[misa].H == 1 && mode() == PrivilegeMode::VS) {\n  vma_type.vsmode = true;\n\
+  \  vma_type.single_vmid = true;\n  vma_type.vmid = CSR[hgatp].VMID;\n} else {\n\
+  \  vma_type.smode = true;\n}\n\nif ((xs1 == 0) && (xs2 == 0)) {\n  # invalidate\
+  \ all translations, from all addresses and all ASIDs\n  # includes global mappings\n\
+  \  vma_type.global = true;\n\n  invalidate_translations(vma_type);\n\n} else if\
+  \ ((xs1 == 0) && (xs2 != 0)) {\n  # invalidates all translations from ASID 'asid'\n\
+  \  # does not affect global mappings\n  vma_type.single_asid = true;\n  vma_type.asid\
+  \ = asid;\n\n  invalidate_translations(vma_type);\n\n} else if ((xs1 != 0) && (xs2\
+  \ == 0)) {\n  # invalidate all translations from leaf page tables containing 'vaddr'\n\
+  \  # does not affect global mappings\n  if (canonical_vaddr?(vaddr)) {\n    vma_type.single_vaddr\
+  \ = true;\n    vma_type.vaddr = vaddr;\n\n    invalidate_translations(vma_type);\n\
+  \n  }\n  # else, silently do nothing\n\n} else {\n  # invalidate all translations\
+  \ from leaf page tables for address space 'asid' containing 'vaddr'\n  # does not\
+  \ affect global mappings\n  if (canonical_vaddr?(vaddr)) {\n    vma_type.single_asid\
+  \ = true;\n    vma_type.asid = asid;\n    vma_type.single_vaddr = true;\n    vma_type.vaddr\
+  \ = vaddr;\n\n    invalidate_translations(vma_type);\n\n  }\n  # else, silently\
+  \ do nothing\n}\n"

@@ -1,0 +1,55 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vfmin.vf
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: vd, vs2, fs1, vm
+encoding:
+  match: 000100-----------101-----1010111
+  variables:
+  - name: vm
+    location: 25-25
+  - name: vs2
+    location: 24-20
+  - name: fs1
+    location: 19-15
+  - name: vd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  let rm_3b    = fcsr.FRM();\n  let SEW      = get_sew();\n  let LMUL_pow\
+  \ = get_lmul_pow();\n  let num_elem = get_num_elem(LMUL_pow, SEW);\n\n  if illegal_fp_normal(vd,\
+  \ vm, SEW, rm_3b) then { handle_illegal(); return RETIRE_FAIL };\n  assert(SEW !=\
+  \ 8);\n\n  let 'n = num_elem;\n  let 'm = SEW;\n\n  let vm_val  : vector('n, dec,\
+  \ bool)     = read_vmask(num_elem, vm, 0b00000);\n  let rs1_val : bits('m)     \
+  \             = get_scalar_fp(rs1, 'm);\n  let vs2_val : vector('n, dec, bits('m))\
+  \ = read_vreg(num_elem, SEW, LMUL_pow, vs2);\n  let vd_val  : vector('n, dec, bits('m))\
+  \ = read_vreg(num_elem, SEW, LMUL_pow, vd);\n  result      : vector('n, dec, bits('m))\
+  \ = undefined;\n  mask        : vector('n, dec, bool)     = undefined;\n\n  (result,\
+  \ mask) = init_masked_result(num_elem, SEW, LMUL_pow, vd_val, vm_val);\n\n  foreach\
+  \ (i from 0 to (num_elem - 1)) {\n    if mask[i] then {\n      result[i] = match\
+  \ funct6 {\n        VF_VADD          => fp_add(rm_3b, vs2_val[i], rs1_val),\n  \
+  \      VF_VSUB          => fp_sub(rm_3b, vs2_val[i], rs1_val),\n        VF_VRSUB\
+  \         => fp_sub(rm_3b, rs1_val, vs2_val[i]),\n        VF_VMIN          => fp_min(vs2_val[i],\
+  \ rs1_val),\n        VF_VMAX          => fp_max(vs2_val[i], rs1_val),\n        VF_VMUL\
+  \          => fp_mul(rm_3b, vs2_val[i], rs1_val),\n        VF_VDIV          => fp_div(rm_3b,\
+  \ vs2_val[i], rs1_val),\n        VF_VRDIV         => fp_div(rm_3b, rs1_val, vs2_val[i]),\n\
+  \        VF_VSGNJ         => [rs1_val['m - 1]] @ vs2_val[i][('m - 2)..0],\n    \
+  \    VF_VSGNJN        => (0b1 ^ [rs1_val['m - 1]]) @ vs2_val[i][('m - 2)..0],\n\
+  \        VF_VSGNJX        => ([vs2_val[i]['m - 1]] ^ [rs1_val['m - 1]]) @ vs2_val[i][('m\
+  \ - 2)..0],\n        VF_VSLIDE1UP     => {\n                              if vs2\
+  \ == vd then { handle_illegal(); return RETIRE_FAIL };\n                       \
+  \       if i == 0 then rs1_val else vs2_val[i - 1]\n                           \
+  \ },\n        VF_VSLIDE1DOWN   => {\n                              let last_elem\
+  \ = get_end_element();\n                              assert(last_elem < num_elem);\n\
+  \                              if i < last_elem then vs2_val[i + 1] else rs1_val\n\
+  \                            }\n      }\n    }\n  };\n\n  write_vreg(num_elem, SEW,\
+  \ LMUL_pow, vd, result);\n  vstart = zeros();\n  RETIRE_SUCCESS\n}\n"

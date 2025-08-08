@@ -1,0 +1,45 @@
+// Auto-generated from Zba\slli.uw.yaml
+#ifndef INSTRUCTIONS_ZBA_SLLI.UW_H
+#define INSTRUCTIONS_ZBA_SLLI.UW_H
+
+const char* instructions_yaml_Zba_slli.uw = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: slli.uw\n"
+"long_name: Shift left unsigned word (Immediate)\n"
+"description: 'Takes the least-significant word of xs1, zero-extends it, and shifts\n"
+"  it\n"
+"\n"
+"  left by the immediate.\n"
+"\n"
+"\n"
+"  [NOTE]\n"
+"\n"
+"  This instruction is the same as `slli` with `zext.w` performed on xs1 before shifting.\n"
+"\n"
+"  '\n"
+"definedBy: Zba\n"
+"base: 64\n"
+"encoding:\n"
+"  match: 000010-----------001-----0011011\n"
+"  variables:\n"
+"  - name: shamt\n"
+"    location: 25-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"assembly: xd, xs1, shamt\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\\n  raise\\\n"
+"  \\ (ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\nX[xd] = X[xs1][31:0]\\\n"
+"  \\ << shamt;\\n\"\n"
+"sail(): \"{\\n  let rs1_val = X(rs1);\\n  let result : xlenbits = zero_extend(rs1_val[31..0])\\\n"
+"  \\ << shamt;\\n  X(rd) = result;\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZBA_SLLI.UW_H

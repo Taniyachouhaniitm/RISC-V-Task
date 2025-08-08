@@ -1,0 +1,48 @@
+$schema: inst_schema.json#
+kind: instruction
+name: hinval.vvma
+long_name: Invalidate cached address translations
+definedBy:
+  allOf:
+  - Svinval
+  - H
+encoding:
+  match: 0010011----------000000001110011
+  variables:
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+description: '`hinval.vvma` has the same semantics as `sinval.vma` except that it
+  combines with
+
+  `sfence.w.inval` and `sfence.inval.ir` to replace `hfence.vvma`.
+
+  '
+access:
+  s: always
+  u: never
+  vs: never
+  vu: never
+assembly: xs1, xs2
+operation(): "XReg vaddr = X[xs1];\nBits<ASID_WIDTH> asid = X[xs2][ASID_WIDTH-1:0];\n\
+  Bits<VMID_WIDTH> vmid = CSR[hgatp].VMID;\n\nif (mode() == PrivilegeMode::U) {\n\
+  \  raise (ExceptionCode::IllegalInstruction, mode(), $encoding);\n}\n\nif ((CSR[misa].H\
+  \ == 1) &&\n    (mode() == PrivilegeMode::VS || mode() == PrivilegeMode::VU)) {\n\
+  \  raise (ExceptionCode::VirtualInstruction, mode(), $encoding);\n}\n\n# note: this\
+  \ will default to \"all\"\nVmaOrderType vma_type;\nvma_type.vsmode = true;\nvma_type.single_vmid\
+  \ = true;\nvma_type.vmid = vmid;\n\nif ((xs1 == 0) && (xs2 == 0)) {\n  # invalidate\
+  \ all translations, from all addresses and all ASIDs\n  # includes global mappings\n\
+  \  vma_type.global = true;\n\n  invalidate_translations(vma_type);\n\n} else if\
+  \ ((xs1 == 0) && (xs2 != 0)) {\n  # invalidates all translations from ASID 'asid'\n\
+  \  # does not affect global mappings\n  vma_type.single_asid = true;\n  vma_type.asid\
+  \ = asid;\n\n  invalidate_translations(vma_type);\n\n} else if ((xs1 != 0) && (xs2\
+  \ == 0)) {\n  # invalidate all translations from leaf page tables containing 'vaddr'\n\
+  \  # does not affect global mappings\n  if (canonical_vaddr?(vaddr)) {\n    vma_type.single_vaddr\
+  \ = true;\n    vma_type.vaddr = vaddr;\n\n    invalidate_translations(vma_type);\n\
+  \n  }\n  # else, silently do nothing\n\n} else {\n  # invalidate all translations\
+  \ from leaf page tables for address space 'asid' containing 'vaddr'\n  # does not\
+  \ affect global mappings\n  if (canonical_vaddr?(vaddr)) {\n    vma_type.single_asid\
+  \ = true;\n    vma_type.asid = asid;\n    vma_type.single_vaddr = true;\n    vma_type.vaddr\
+  \ = vaddr;\n\n    invalidate_translations(vma_type);\n\n  }\n  # else, silently\
+  \ do nothing\n}\n"

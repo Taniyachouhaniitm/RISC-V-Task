@@ -1,0 +1,46 @@
+// Auto-generated from Zcd\c.fsd.yaml
+#ifndef INSTRUCTIONS_ZCD_C.FSD_H
+#define INSTRUCTIONS_ZCD_C.FSD_H
+
+const char* instructions_yaml_Zcd_c.fsd = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: c.fsd\n"
+"long_name: Store double-precision\n"
+"description: 'Stores a double precision floating-point value in register fs2 to memory.\n"
+"\n"
+"  It computes an effective address by adding the zero-extended offset, scaled by 8,\n"
+"\n"
+"  to the base address in register xs1.\n"
+"\n"
+"  It expands to `fsd` `fs2, offset(xs1)`.\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - allOf:\n"
+"    - C\n"
+"    - D\n"
+"  - Zcd\n"
+"assembly: fs2, imm(xs1)\n"
+"encoding:\n"
+"  match: 101-----------00\n"
+"  variables:\n"
+"  - name: imm\n"
+"    location: 6-5|12-10\n"
+"    left_shift: 3\n"
+"  - name: fs2\n"
+"    location: 4-2\n"
+"  - name: xs1\n"
+"    location: 9-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::C) && (CSR[misa].C == 1'b0)) {\\n  raise(ExceptionCode::IllegalInstruction,\\\n"
+"  \\ mode(), $encoding);\\n}\\n\\nXReg virtual_address = X[creg2reg(xs1)] + imm;\\n\\nwrite_memory<64>(virtual_address,\\\n"
+"  \\ X[creg2reg(fs2)], $encoding);\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZCD_C.FSD_H

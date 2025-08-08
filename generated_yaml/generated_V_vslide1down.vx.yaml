@@ -1,0 +1,86 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vslide1down.vx
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: vd, vs2, xs1, vm
+encoding:
+  match: 001111-----------110-----1010111
+  variables:
+  - name: vm
+    location: 25-25
+  - name: vs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+  - name: vd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  let SEW      = get_sew();\n  let LMUL_pow = get_lmul_pow();\n  let num_elem\
+  \ = get_num_elem(LMUL_pow, SEW);\n\n  if illegal_normal(vd, vm) then { handle_illegal();\
+  \ return RETIRE_FAIL };\n\n  let 'n = num_elem;\n  let 'm = SEW;\n\n  let vm_val\
+  \  : vector('n, dec, bool)     = read_vmask(num_elem, vm, 0b00000);\n  let rs1_val\
+  \ : bits('m)                  = get_scalar(rs1, SEW);\n  let vs2_val : vector('n,\
+  \ dec, bits('m)) = read_vreg(num_elem, SEW, LMUL_pow, vs2);\n  let vd_val  : vector('n,\
+  \ dec, bits('m)) = read_vreg(num_elem, SEW, LMUL_pow, vd);\n  result      : vector('n,\
+  \ dec, bits('m)) = undefined;\n  mask        : vector('n, dec, bool)     = undefined;\n\
+  \n  (result, mask) = init_masked_result(num_elem, SEW, LMUL_pow, vd_val, vm_val);\n\
+  \n  foreach (i from 0 to (num_elem - 1)) {\n    if mask[i] then {\n      result[i]\
+  \ = match funct6 {\n        MVX_VAADDU       => {\n                            \
+  \  let result_add = zero_extend('m + 1, vs2_val[i]) + zero_extend('m + 1, rs1_val);\n\
+  \                              let rounding_incr = get_fixed_rounding_incr(result_add,\
+  \ 1);\n                              slice(result_add >> 1, 0, 'm) + zero_extend('m,\
+  \ rounding_incr)\n                            },\n        MVX_VAADD        => {\n\
+  \                              let result_add = sign_extend('m + 1, vs2_val[i])\
+  \ + sign_extend('m + 1, rs1_val);\n                              let rounding_incr\
+  \ = get_fixed_rounding_incr(result_add, 1);\n                              slice(result_add\
+  \ >> 1, 0, 'm) + zero_extend('m, rounding_incr)\n                            },\n\
+  \        MVX_VASUBU       => {\n                              let result_sub = zero_extend('m\
+  \ + 1, vs2_val[i]) - zero_extend('m + 1, rs1_val);\n                           \
+  \   let rounding_incr = get_fixed_rounding_incr(result_sub, 1);\n              \
+  \                slice(result_sub >> 1, 0, 'm) + zero_extend('m, rounding_incr)\n\
+  \                            },\n        MVX_VASUB        => {\n               \
+  \               let result_sub = sign_extend('m + 1, vs2_val[i]) - sign_extend('m\
+  \ + 1, rs1_val);\n                              let rounding_incr = get_fixed_rounding_incr(result_sub,\
+  \ 1);\n                              slice(result_sub >> 1, 0, 'm) + zero_extend('m,\
+  \ rounding_incr)\n                            },\n        MVX_VSLIDE1UP    => {\n\
+  \                              if (vs2 == vd) then { handle_illegal(); return RETIRE_FAIL\
+  \ };\n                              if i == 0 then rs1_val else vs2_val[i - 1]\n\
+  \                            },\n        MVX_VSLIDE1DOWN  => {\n               \
+  \               let last_elem = get_end_element();\n                           \
+  \   assert(last_elem < num_elem);\n                              if i < last_elem\
+  \ then vs2_val[i + 1] else rs1_val\n                            },\n        MVX_VMUL\
+  \         => get_slice_int(SEW, signed(vs2_val[i]) * signed(rs1_val), 0),\n    \
+  \    MVX_VMULH        => get_slice_int(SEW, signed(vs2_val[i]) * signed(rs1_val),\
+  \ SEW),\n        MVX_VMULHU       => get_slice_int(SEW, unsigned(vs2_val[i]) * unsigned(rs1_val),\
+  \ SEW),\n        MVX_VMULHSU      => get_slice_int(SEW, signed(vs2_val[i]) * unsigned(rs1_val),\
+  \ SEW),\n        MVX_VDIVU        => {\n                              let q : int\
+  \ = if unsigned(rs1_val) == 0 then -1 else quot_round_zero(unsigned(vs2_val[i]),\
+  \ unsigned(rs1_val));\n                              to_bits(SEW, q)\n         \
+  \                   },\n        MVX_VDIV         => {\n                        \
+  \      let elem_max : int = 2 ^ (SEW - 1) - 1;\n                              let\
+  \ elem_min : int = 0 - 2 ^ (SEW - 1);\n                              let q : int\
+  \ = if signed(rs1_val) == 0 then -1 else quot_round_zero(signed(vs2_val[i]), signed(rs1_val));\n\
+  \                              /* check for signed overflow */\n               \
+  \               let q' : int = if q > elem_max then elem_min else q;\n         \
+  \                     to_bits(SEW, q')\n                            },\n       \
+  \ MVX_VREMU        => {\n                              let r : int = if unsigned(rs1_val)\
+  \ == 0 then unsigned(vs2_val[i]) else rem_round_zero(unsigned(vs2_val[i]), unsigned\
+  \ (rs1_val));\n                              /* signed overflow case returns zero\
+  \ naturally as required due to -1 divisor */\n                              to_bits(SEW,\
+  \ r)\n                            },\n        MVX_VREM         => {\n          \
+  \                    let r : int = if signed(rs1_val) == 0 then signed(vs2_val[i])\
+  \ else rem_round_zero(signed(vs2_val[i]), signed(rs1_val));\n                  \
+  \            /* signed overflow case returns zero naturally as required due to -1\
+  \ divisor */\n                              to_bits(SEW, r)\n                  \
+  \          }\n      }\n    }\n  };\n\n  write_vreg(num_elem, SEW, LMUL_pow, vd,\
+  \ result);\n  vstart = zeros();\n  RETIRE_SUCCESS\n}\n"

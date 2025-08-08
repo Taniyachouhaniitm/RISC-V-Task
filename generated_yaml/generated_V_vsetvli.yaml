@@ -1,0 +1,55 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vsetvli
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: xd, xs1, vtypei
+encoding:
+  match: 0----------------111-----1010111
+  variables:
+  - name: xs1
+    location: 30-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  let VLEN_pow      = get_vlen_pow();\n  let ELEN_pow      = get_elen_pow();\n\
+  \  let LMUL_pow_ori  = get_lmul_pow();\n  let SEW_pow_ori   = get_sew_pow();\n \
+  \ let ratio_pow_ori = SEW_pow_ori - LMUL_pow_ori;\n\n  /* set vtype */\n  match\
+  \ op {\n    VSETVLI => {\n      vtype->bits() = 0b0 @ zeros(sizeof(xlen) - 9) @\
+  \ ma @ ta @ sew @ lmul\n    },\n    VSETVL  => {\n      let rs2 : regidx = sew[1\
+  \ .. 0] @ lmul;\n      vtype->bits() = X(rs2)\n    }\n  };\n\n  /* check legal SEW\
+  \ and LMUL and calculate VLMAX */\n  let LMUL_pow_new = get_lmul_pow();\n  let SEW_pow_new\
+  \  = get_sew_pow();\n  if SEW_pow_new > LMUL_pow_new + ELEN_pow then {\n    /* Note:\
+  \ Implementations can set vill or trap if the vtype setting is not supported.\n\
+  \     * TODO: configuration support for both solutions\n     */\n    vtype->bits()\
+  \ = 0b1 @ zeros(sizeof(xlen) - 1); /* set vtype.vill */\n    vl = zeros();\n   \
+  \ print_reg(\"CSR vtype <- \" ^ BitStr(vtype.bits()));\n    print_reg(\"CSR vl <-\
+  \ \" ^ BitStr(vl));\n    return RETIRE_SUCCESS\n  };\n  let VLMAX = int_power(2,\
+  \ VLEN_pow + LMUL_pow_new - SEW_pow_new);\n\n  /* set vl according to VLMAX and\
+  \ AVL */\n  if (rs1 != 0b00000) then { /* normal stripmining */\n    let rs1_val\
+  \ = X(rs1);\n    let AVL = unsigned(rs1_val);\n    vl = if AVL <= VLMAX then to_bits(sizeof(xlen),\
+  \ AVL)\n         else if AVL < 2 * VLMAX then to_bits(sizeof(xlen), (AVL + 1) /\
+  \ 2)\n         else to_bits(sizeof(xlen), VLMAX);\n    /* Note: ceil(AVL / 2) <=\
+  \ vl <= VLMAX when VLMAX < AVL < (2 * VLMAX)\n     * TODO: configuration support\
+  \ for either using ceil(AVL / 2) or VLMAX\n     */\n    X(rd) = vl;\n  } else if\
+  \ (rd != 0b00000) then { /* set vl to VLMAX */\n    let AVL = unsigned(ones(sizeof(xlen)));\n\
+  \    vl = to_bits(sizeof(xlen), VLMAX);\n    X(rd) = vl;\n  } else { /* keep existing\
+  \ vl */\n    let AVL = unsigned(vl);\n    let ratio_pow_new = SEW_pow_new - LMUL_pow_new;\n\
+  \    if (ratio_pow_new != ratio_pow_ori) then {\n      /* Note: Implementations\
+  \ can set vill or trap if the vtype setting is not supported.\n       * TODO: configuration\
+  \ support for both solutions\n       */\n      vtype->bits() = 0b1 @ zeros(sizeof(xlen)\
+  \ - 1); /* set vtype.vill */\n      vl = zeros();\n    }\n  };\n  print_reg(\"CSR\
+  \ vtype <- \" ^ BitStr(vtype.bits()));\n  print_reg(\"CSR vl <- \" ^ BitStr(vl));\n\
+  \n  /* reset vstart to 0 */\n  vstart = zeros();\n  print_reg(\"CSR vstart <- \"\
+  \ ^ BitStr(vstart));\n\n  RETIRE_SUCCESS\n}\n"

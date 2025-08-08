@@ -1,0 +1,45 @@
+// Auto-generated from V\vmv.s.x.yaml
+#ifndef INSTRUCTIONS_V_VMV.S.X_H
+#define INSTRUCTIONS_V_VMV.S.X_H
+
+const char* instructions_yaml_V_vmv.s.x = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: vmv.s.x\n"
+"long_name: No synopsis available\n"
+"description: 'No description available.\n"
+"\n"
+"  '\n"
+"definedBy: V\n"
+"assembly: vd, xs1\n"
+"encoding:\n"
+"  match: 010000100000-----110-----1010111\n"
+"  variables:\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: vd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): ''\n"
+"sail(): \"{\\n  let SEW      = get_sew();\\n  let num_elem = get_num_elem(0, SEW);\\n\\n\\\n"
+"  \\  if illegal_vd_unmasked() then { handle_illegal(); return RETIRE_FAIL };\\n\\n \\\n"
+"  \\ assert(num_elem > 0);\\n  let 'n = num_elem;\\n  let 'm = SEW;\\n\\n  let vm_val \\\n"
+"  \\ : vector('n, dec, bool)     = read_vmask(num_elem, 0b1, 0b00000);\\n  let rs1_val\\\n"
+"  \\ : bits('m)                  = get_scalar(rs1, 'm);\\n  let vd_val  : vector('n,\\\n"
+"  \\ dec, bits('m)) = read_vreg(num_elem, SEW, 0, vd);\\n  result      : vector('n,\\\n"
+"  \\ dec, bits('m)) = undefined;\\n  mask        : vector('n, dec, bool)     = undefined;\\n\\\n"
+"  \\n  (result, mask) = init_masked_result(num_elem, SEW, 0, vd_val, vm_val);\\n\\n \\\n"
+"  \\ /* one body element */\\n  if mask[0] then result[0] = rs1_val;\\n\\n  /* others\\\n"
+"  \\ treated as tail elements */\\n  let tail_ag : agtype = get_vtype_vta();\\n  foreach\\\n"
+"  \\ (i from 1 to (num_elem - 1)) {\\n    result[i] = match tail_ag {\\n      UNDISTURBED\\\n"
+"  \\ => vd_val[i],\\n      AGNOSTIC    => vd_val[i] /* TODO: configuration support */\\n\\\n"
+"  \\    }\\n  };\\n\\n  write_vreg(num_elem, SEW, 0, vd, result);\\n  vstart = zeros();\\n\\\n"
+"  \\  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_V_VMV.S.X_H

@@ -1,0 +1,56 @@
+$schema: inst_schema.json#
+kind: instruction
+name: sh
+long_name: Store halfword
+description: 'Store 16 bits of data from register `xs2` to an
+
+  address formed by adding `xs1` to a signed offset.
+
+  '
+definedBy: I
+assembly: xs2, imm(xs1)
+encoding:
+  match: '-----------------001-----0100011'
+  variables:
+  - name: imm
+    location: 31-25|11-7
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+operation(): 'XReg virtual_address = X[xs1] + $signed(imm);
+
+
+  write_memory<16>(virtual_address, X[xs2][15:0], $encoding);
+
+  '
+sail(): "{\n  let offset : xlenbits = sign_extend(imm);\n  /* Get the address, X(xs1)\
+  \ + offset.\n     Some extensions perform additional checks on address validity.\
+  \ */\n  match ext_data_get_addr(xs1, offset, Write(Data), width) {\n    Ext_DataAddr_Error(e)\
+  \  => { ext_handle_data_check_error(e); RETIRE_FAIL },\n    Ext_DataAddr_OK(vaddr)\
+  \ =>\n      if   check_misaligned(vaddr, width)\n      then { handle_mem_exception(vaddr,\
+  \ E_SAMO_Addr_Align()); RETIRE_FAIL }\n      else match translateAddr(vaddr, Write(Data))\
+  \ {\n        TR_Failure(e, _)    => { handle_mem_exception(vaddr, e); RETIRE_FAIL\
+  \ },\n        TR_Address(paddr, _) => {\n          let eares : MemoryOpResult(unit)\
+  \ = match width {\n            BYTE   => mem_write_ea(paddr, 1, aq, rl, false),\n\
+  \            HALF   => mem_write_ea(paddr, 2, aq, rl, false),\n            WORD\
+  \   => mem_write_ea(paddr, 4, aq, rl, false),\n            DOUBLE => mem_write_ea(paddr,\
+  \ 8, aq, rl, false)\n          };\n          match (eares) {\n            MemException(e)\
+  \ => { handle_mem_exception(vaddr, e); RETIRE_FAIL },\n            MemValue(_) =>\
+  \ {\n              let xs2_val = X(xs2);\n              let res : MemoryOpResult(bool)\
+  \ = match (width) {\n                BYTE => mem_write_value(paddr, 1, xs2_val[7..0],\
+  \  aq, rl, false),\n                HALF => mem_write_value(paddr, 2, xs2_val[15..0],\
+  \ aq, rl, false),\n                WORD => mem_write_value(paddr, 4, xs2_val[31..0],\
+  \ aq, rl, false),\n                DOUBLE if sizeof(xlen) >= 64\n              \
+  \       => mem_write_value(paddr, 8, xs2_val,        aq, rl, false),\n         \
+  \       _    => report_invalid_width(__FILE__, __LINE__, width, \"store\"),\n  \
+  \            };\n              match (res) {\n                MemValue(true)  =>\
+  \ RETIRE_SUCCESS,\n                MemValue(false) => internal_error(__FILE__, __LINE__,\
+  \ \"store got false from mem_write_value\"),\n                MemException(e) =>\
+  \ { handle_mem_exception(vaddr, e); RETIRE_FAIL }\n              }\n           \
+  \ }\n          }\n        }\n      }\n  }\n}\n"

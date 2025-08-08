@@ -1,0 +1,45 @@
+// Auto-generated from V\vfmv.s.f.yaml
+#ifndef INSTRUCTIONS_V_VFMV.S.F_H
+#define INSTRUCTIONS_V_VFMV.S.F_H
+
+const char* instructions_yaml_V_vfmv.s.f = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: vfmv.s.f\n"
+"long_name: No synopsis available\n"
+"description: 'No description available.\n"
+"\n"
+"  '\n"
+"definedBy: V\n"
+"assembly: vd, fs1\n"
+"encoding:\n"
+"  match: 010000100000-----101-----1010111\n"
+"  variables:\n"
+"  - name: fs1\n"
+"    location: 19-15\n"
+"  - name: vd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): ''\n"
+"sail(): \"{\\n  let rm_3b    = fcsr.FRM();\\n  let SEW      = get_sew();\\n  let num_elem\\\n"
+"  \\ = get_num_elem(0, SEW);\\n\\n  if illegal_fp_vd_unmasked(SEW, rm_3b) then { handle_illegal();\\\n"
+"  \\ return RETIRE_FAIL };\\n  assert(num_elem > 0 & SEW != 8);\\n\\n  let 'n = num_elem;\\n\\\n"
+"  \\  let 'm = SEW;\\n\\n  let vm_val  : vector('n, dec, bool)     = read_vmask(num_elem,\\\n"
+"  \\ 0b1, 0b00000);\\n  let rs1_val : bits('m)                  = get_scalar_fp(rs1,\\\n"
+"  \\ 'm);\\n  let vd_val  : vector('n, dec, bits('m)) = read_vreg(num_elem, SEW, 0,\\\n"
+"  \\ vd);\\n  result      : vector('n, dec, bits('m)) = undefined;\\n  mask        :\\\n"
+"  \\ vector('n, dec, bool)     = undefined;\\n\\n  (result, mask) = init_masked_result(num_elem,\\\n"
+"  \\ SEW, 0, vd_val, vm_val);\\n\\n  /* one body element */\\n  if mask[0] then result[0]\\\n"
+"  \\ = rs1_val;\\n\\n  /* others treated as tail elements */\\n  let tail_ag : agtype\\\n"
+"  \\ = get_vtype_vta();\\n  foreach (i from 1 to (num_elem - 1)) {\\n    result[i] =\\\n"
+"  \\ match tail_ag {\\n      UNDISTURBED => vd_val[i],\\n      AGNOSTIC    => vd_val[i]\\\n"
+"  \\ /* TODO: configuration support */\\n    }\\n  };\\n\\n  write_vreg(num_elem, SEW,\\\n"
+"  \\ 0, vd, result);\\n  vstart = zeros();\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_V_VFMV.S.F_H

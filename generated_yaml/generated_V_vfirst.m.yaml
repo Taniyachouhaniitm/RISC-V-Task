@@ -1,0 +1,36 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vfirst.m
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: xd, vs2, vm
+encoding:
+  match: 010000------10001010-----1010111
+  variables:
+  - name: vm
+    location: 25-25
+  - name: vs2
+    location: 24-20
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  let SEW      = get_sew();\n  let LMUL_pow = get_lmul_pow();\n  let num_elem\
+  \ = unsigned(vlenb) * 8;\n\n  if illegal_vd_unmasked() | not(assert_vstart(0)) then\
+  \ { handle_illegal(); return RETIRE_FAIL };\n\n  let 'n = num_elem;\n  let 'm =\
+  \ SEW;\n\n  let vm_val  : vector('n, dec, bool) = read_vmask(num_elem, vm, 0b00000);\n\
+  \  let vs2_val : vector('n, dec, bool) = read_vmask(num_elem, 0b0, vs2);\n  result\
+  \      : vector('n, dec, bool) = undefined;\n  mask        : vector('n, dec, bool)\
+  \ = undefined;\n\n  (result, mask) = init_masked_result_cmp(num_elem, SEW, 0, vs2_val,\
+  \ vm_val);\n\n  index : int = -1;\n  foreach (i from 0 to (num_elem - 1)) {\n  \
+  \  if index == -1 then {\n      if mask[i] & vs2_val[i] then index = i;\n    };\n\
+  \  };\n\n  X(rd) = to_bits(sizeof(xlen), index);\n  vstart = zeros();\n  RETIRE_SUCCESS\n\
+  }\n"

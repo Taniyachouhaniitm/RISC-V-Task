@@ -1,0 +1,46 @@
+// Auto-generated from Zbb\ctz.yaml
+#ifndef INSTRUCTIONS_ZBB_CTZ_H
+#define INSTRUCTIONS_ZBB_CTZ_H
+
+const char* instructions_yaml_Zbb_ctz = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: ctz\n"
+"long_name: Count trailing zero bits\n"
+"description: 'Counts the number of 0''s before the first 1,\n"
+"\n"
+"  starting at the least-significant bit (i.e., 0) and progressing\n"
+"\n"
+"  to the most-significant bit (i.e., XLEN-1). Accordingly, if the\n"
+"\n"
+"  input is 0, the output is XLEN, and if the least-significant bit\n"
+"\n"
+"  of the input is a 1, the output is 0.\n"
+"\n"
+"  '\n"
+"definedBy: Zbb\n"
+"assembly: xd, xs1\n"
+"encoding:\n"
+"  match: 011000000001-----001-----0010011\n"
+"  variables:\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\\n  raise\\\n"
+"  \\ (ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\nif (xlen() == 32)\\\n"
+"  \\ {\\n  X[xd] = lowest_set_bit(X[xs1][31:0]);\\n} else {\\n  X[xd] = lowest_set_bit(X[xs1]);\\n\\\n"
+"  }\\n\"\n"
+"sail(): \"{\\n  let rs1_val = X(rs1);\\n  result : nat = 0;\\n  done : bool = false;\\n\\\n"
+"  \\  foreach (i from 0 to (sizeof(xlen) - 1))\\n    if not(done) then if rs1_val[i]\\\n"
+"  \\ == bitzero\\n                    then result = result + 1\\n                   \\\n"
+"  \\ else done = true;\\n  X(rd) = to_bits(sizeof(xlen), result);\\n  RETIRE_SUCCESS\\n\\\n"
+"  }\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZBB_CTZ_H

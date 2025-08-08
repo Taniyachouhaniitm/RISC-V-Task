@@ -1,0 +1,45 @@
+// Auto-generated from V\vmsif.m.yaml
+#ifndef INSTRUCTIONS_V_VMSIF.M_H
+#define INSTRUCTIONS_V_VMSIF.M_H
+
+const char* instructions_yaml_V_vmsif.m = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: vmsif.m\n"
+"long_name: No synopsis available\n"
+"description: 'No description available.\n"
+"\n"
+"  '\n"
+"definedBy: V\n"
+"assembly: vd, vs2, vm\n"
+"encoding:\n"
+"  match: 010100------00011010-----1010111\n"
+"  variables:\n"
+"  - name: vm\n"
+"    location: 25-25\n"
+"  - name: vs2\n"
+"    location: 24-20\n"
+"  - name: vd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): ''\n"
+"sail(): \"{\\n  let SEW      = get_sew();\\n  let LMUL_pow = get_lmul_pow();\\n  let num_elem\\\n"
+"  \\ = unsigned(vlenb) * 8;\\n\\n  if illegal_normal(vd, vm) | not(assert_vstart(0))\\\n"
+"  \\ | vd == vs2\\n  then { handle_illegal(); return RETIRE_FAIL };\\n\\n  let 'n = num_elem;\\n\\\n"
+"  \\  let 'm = SEW;\\n\\n  let vm_val  : vector('n, dec, bool) = read_vmask(num_elem,\\\n"
+"  \\ vm, 0b00000);\\n  let vs2_val : vector('n, dec, bool) = read_vmask(num_elem, 0b0,\\\n"
+"  \\ vs2);\\n  let vd_val  : vector('n, dec, bool) = read_vmask(num_elem, 0b0, vd);\\n\\\n"
+"  \\  result      : vector('n, dec, bool) = undefined;\\n  mask        : vector('n,\\\n"
+"  \\ dec, bool) = undefined;\\n\\n  (result, mask) = init_masked_result_cmp(num_elem,\\\n"
+"  \\ SEW, 0, vd_val, vm_val);\\n\\n  found_elem : bool = false;\\n  foreach (i from 0\\\n"
+"  \\ to (num_elem - 1)) {\\n    if mask[i] then {\\n      result[i] = if found_elem then\\\n"
+"  \\ false else true;\\n      if vs2_val[i] then found_elem = true\\n    }\\n  };\\n\\n\\\n"
+"  \\  write_vmask(num_elem, vd, result);\\n  vstart = zeros();\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_V_VMSIF.M_H

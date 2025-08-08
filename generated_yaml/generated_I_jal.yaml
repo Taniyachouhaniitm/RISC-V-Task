@@ -1,0 +1,46 @@
+$schema: inst_schema.json#
+kind: instruction
+name: jal
+long_name: Jump and link
+description: 'Jump to a PC-relative offset and store the return
+
+  address in xd.
+
+  '
+definedBy: I
+assembly: xd, imm
+encoding:
+  match: '-------------------------1101111'
+  variables:
+  - name: imm
+    location: 31|19-12|20|30-21
+    left_shift: 1
+    sign_extend: true
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+pseudoinstructions:
+- when: imm == 0
+  to: j xd
+- when: xd == x1
+  to: jal imm
+operation(): 'XReg return_addr = $pc + 4;
+
+
+  jump_halfword($pc + $signed(imm));
+
+  X[xd] = return_addr;
+
+  '
+sail(): "{\n  let t : xlenbits = PC + sign_extend(imm);\n  /* Extensions get the first\
+  \ checks on the prospective target address. */\n  match ext_control_check_pc(t)\
+  \ {\n    Ext_ControlAddr_Error(e) => {\n      ext_handle_control_check_error(e);\n\
+  \      RETIRE_FAIL\n    },\n    Ext_ControlAddr_OK(target) => {\n      /* Perform\
+  \ standaxd alignment check */\n      if bit_to_bool(target[1]) & not(extension(\"\
+  C\"))\n      then {\n        handle_mem_exception(target, E_Fetch_Addr_Align());\n\
+  \        RETIRE_FAIL\n      } else {\n        X(xd) = get_next_pc();\n        set_next_pc(target);\n\
+  \        RETIRE_SUCCESS\n      }\n    }\n  }\n}\n"

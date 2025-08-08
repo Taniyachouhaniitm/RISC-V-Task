@@ -1,0 +1,46 @@
+$schema: inst_schema.json#
+kind: instruction
+name: beq
+long_name: Branch if equal
+description: 'Branch to PC + imm if
+
+  the value in register xs1 is equal to the value in register xs2.
+
+
+  Raise a `MisalignedAddress` exception if PC + imm is misaligned.
+
+  '
+definedBy: I
+assembly: xs1, xs2, imm
+encoding:
+  match: '-----------------000-----1100011'
+  variables:
+  - name: imm
+    location: 31|7|30-25|11-8
+    left_shift: 1
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+pseudoinstructions:
+- when: xs2 == 0
+  to: beqz xs1,imm
+operation(): "XReg lhs = X[xs1];\nXReg rhs = X[xs2];\n\nif (lhs == rhs) {\n  jump_halfword($pc\
+  \ + $signed(imm));\n}\n"
+sail(): "{\n  let xs1_val = X(xs1);\n  let xs2_val = X(xs2);\n  let taken : bool =\
+  \ match op {\n    RISCV_BEQ  => xs1_val == xs2_val,\n    RISCV_BNE  => xs1_val !=\
+  \ xs2_val,\n    RISCV_BLT  => xs1_val <_s xs2_val,\n    RISCV_BGE  => xs1_val >=_s\
+  \ xs2_val,\n    RISCV_BLTU => xs1_val <_u xs2_val,\n    RISCV_BGEU => xs1_val >=_u\
+  \ xs2_val\n  };\n  let t : xlenbits = PC + sign_extend(imm);\n  if taken then {\n\
+  \    /* Extensions get the first checks on the prospective target address. */\n\
+  \    match ext_control_check_pc(t) {\n      Ext_ControlAddr_Error(e) => {\n    \
+  \    ext_handle_control_check_error(e);\n        RETIRE_FAIL\n      },\n      Ext_ControlAddr_OK(target)\
+  \ => {\n        if bit_to_bool(target[1]) & not(extension(\"C\")) then {\n     \
+  \     handle_mem_exception(target, E_Fetch_Addr_Align());\n          RETIRE_FAIL;\n\
+  \        } else {\n          set_next_pc(target);\n          RETIRE_SUCCESS\n  \
+  \      }\n      }\n    }\n  } else RETIRE_SUCCESS\n}\n"

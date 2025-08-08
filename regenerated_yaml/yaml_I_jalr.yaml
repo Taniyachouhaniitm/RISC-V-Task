@@ -1,0 +1,56 @@
+$schema: inst_schema.json#
+kind: instruction
+name: jalr
+long_name: Jump and link register
+description: 'Jump to an address formed by adding xs1
+
+  to a signed offset then clearing the least
+
+  significant bit, and store the return address
+
+  in xd.
+
+  '
+definedBy: I
+assembly: xd, imm(xs1)
+encoding:
+  match: '-----------------000-----1100111'
+  variables:
+  - name: imm
+    location: 31-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+pseudoinstructions:
+- when: xd == 0
+  to: jr imm(xs1)
+- when: (rd == 0 && xs1 == x1 && imm == 0)
+  to: ret
+operation(): 'XReg returnaddr;
+
+  returnaddr = $pc + 4;
+
+
+  jump((X[xs1] + $signed(imm)) & ~MXLEN''1);
+
+  X[xd] = returnaddr;
+
+  '
+sail(): "{\n/* For the sequential model, the memory-model definition doesn't work\
+  \ directly\n * if xs1 = xd.  We would effectively have to keep a regfile for reads\
+  \ and another for\n * writes, and swap on instruction completion.  This could perhaps\
+  \ be optimized in\n * some manner, but for now, we just keep a reoxdered definition\
+  \ to improve simulator\n * performance.\n */\n  let t : xlenbits = X(xs1) + sign_extend(imm);\n\
+  \  /* Extensions get the first checks on the prospective target address. */\n  match\
+  \ ext_control_check_addr(t) {\n    Ext_ControlAddr_Error(e) => {\n      ext_handle_control_check_error(e);\n\
+  \      RETIRE_FAIL\n    },\n    Ext_ControlAddr_OK(addr) => {\n      let target\
+  \ = [addr with 0 = bitzero];  /* clear addr[0] */\n      if bit_to_bool(target[1])\
+  \ & not(extension(\"C\")) then {\n        handle_mem_exception(target, E_Fetch_Addr_Align());\n\
+  \        RETIRE_FAIL\n      } else {\n        X(xd) = get_next_pc();\n        set_next_pc(target);\n\
+  \        RETIRE_SUCCESS\n      }\n    }\n  }\n}\n"

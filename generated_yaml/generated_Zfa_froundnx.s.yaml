@@ -1,0 +1,30 @@
+$schema: inst_schema.json#
+kind: instruction
+name: froundnx.s
+long_name: Floating-point Round Single-precision to Integer with Inexact
+description: 'No description available.
+
+  '
+definedBy: Zfa
+assembly: fd, fs1, rm
+encoding:
+  match: 010000000101-------------1010011
+  variables:
+  - name: fs1
+    location: 19-15
+  - name: rm
+    location: 14-12
+  - name: fd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: true
+operation(): ''
+sail(): "{\n  let rs1_val_S = F_S(rs1);\n\n  match (select_instr_or_fcsr_rm(rm)) {\n\
+  \    None() => { handle_illegal(); RETIRE_FAIL },\n    Some(rm') => {\n      let\
+  \ rm_3b =  encdec_rounding_mode(rm');\n      let (fflags, rd_val_S) = riscv_f32roundToInt(rm_3b,\
+  \ rs1_val_S, true);\n\n      accrue_fflags(fflags);\n      F_S(rd) = rd_val_S;\n\
+  \      RETIRE_SUCCESS\n    }\n  }\n}\n"

@@ -1,0 +1,48 @@
+// Auto-generated from V\vsext.vf2.yaml
+#ifndef INSTRUCTIONS_V_VSEXT.VF2_H
+#define INSTRUCTIONS_V_VSEXT.VF2_H
+
+const char* instructions_yaml_V_vsext.vf2 = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: vsext.vf2\n"
+"long_name: No synopsis available\n"
+"description: 'No description available.\n"
+"\n"
+"  '\n"
+"definedBy: V\n"
+"assembly: vd, vs2, vm\n"
+"encoding:\n"
+"  match: 010010------00111010-----1010111\n"
+"  variables:\n"
+"  - name: vm\n"
+"    location: 25-25\n"
+"  - name: vs2\n"
+"    location: 24-20\n"
+"  - name: vd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): ''\n"
+"sail(): \"{\\n  let SEW = get_sew();\\n  let LMUL_pow = get_lmul_pow();\\n  let num_elem\\\n"
+"  \\ = get_num_elem(LMUL_pow, SEW);\\n  let SEW_half = SEW / 2;\\n  let LMUL_pow_half\\\n"
+"  \\ = LMUL_pow - 1;\\n\\n  if  illegal_variable_width(vd, vm, SEW_half, LMUL_pow_half)\\\n"
+"  \\ |\\n      not(valid_reg_overlap(vs2, vd, LMUL_pow_half, LMUL_pow))\\n  then { handle_illegal();\\\n"
+"  \\ return RETIRE_FAIL };\\n\\n  let 'n = num_elem;\\n  let 'm = SEW;\\n  let 'o = SEW_half;\\n\\\n"
+"  \\n  let vm_val  : vector('n, dec, bool)     = read_vmask(num_elem, vm, 0b00000);\\n\\\n"
+"  \\  let vd_val  : vector('n, dec, bits('m)) = read_vreg(num_elem, SEW, LMUL_pow,\\\n"
+"  \\ vd);\\n  let vs2_val : vector('n, dec, bits('o)) = read_vreg(num_elem, SEW_half,\\\n"
+"  \\ LMUL_pow_half, vs2);\\n  result      : vector('n, dec, bits('m)) = undefined;\\n\\\n"
+"  \\  mask        : vector('n, dec, bool)     = undefined;\\n\\n  (result, mask) = init_masked_result(num_elem,\\\n"
+"  \\ SEW, LMUL_pow, vd_val, vm_val);\\n\\n  assert(SEW > SEW_half);\\n  foreach (i from\\\n"
+"  \\ 0 to (num_elem - 1)) {\\n    if mask[i] then {\\n      result[i] = match funct6\\\n"
+"  \\ {\\n        VEXT2_ZVF2 => zero_extend(vs2_val[i]),\\n        VEXT2_SVF2 => sign_extend(vs2_val[i])\\n\\\n"
+"  \\      }\\n    }\\n  };\\n\\n  write_vreg(num_elem, SEW, LMUL_pow, vd, result);\\n  vstart\\\n"
+"  \\ = zeros();\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_V_VSEXT.VF2_H

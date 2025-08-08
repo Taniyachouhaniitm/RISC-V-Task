@@ -1,0 +1,47 @@
+// Auto-generated from Zicond\czero.nez.yaml
+#ifndef INSTRUCTIONS_ZICOND_CZERO.NEZ_H
+#define INSTRUCTIONS_ZICOND_CZERO.NEZ_H
+
+const char* instructions_yaml_Zicond_czero.nez = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: czero.nez\n"
+"long_name: Conditional zero, if condition is nonzero\n"
+"description: 'If xs2 contains a nonzero value, this instruction writes the value zero\n"
+"  to xd. Otherwise, this\n"
+"\n"
+"  instruction copies the contents of xs1 to xd.\n"
+"\n"
+"  This instruction carries a syntactic dependency from both xs1 and xs2 to xd. Furthermore,\n"
+"  if the Zkt\n"
+"\n"
+"  extension is implemented, this instruction''s timing is independent of the data\n"
+"  values in xs1 and xs2.\n"
+"\n"
+"  '\n"
+"definedBy: Zicond\n"
+"assembly: xd, xs1, xs2\n"
+"encoding:\n"
+"  match: 0000111----------111-----0110011\n"
+"  variables:\n"
+"  - name: xs2\n"
+"    location: 24-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): 'X[xd] = (X[xs2] != 0) ? 0 : X[xs1];\n"
+"\n"
+"  '\n"
+"sail(): \"{\\n  let value = X(rs1);\\n  let condition = X(rs2);\\n  let result : xlenbits\\\n"
+"  \\ = if (condition != zeros()) then zeros()\\n\\t\\t\\t\\t\\t\\t    else value;\\n  X(rd)\\\n"
+"  \\ = result;\\n  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZICOND_CZERO.NEZ_H

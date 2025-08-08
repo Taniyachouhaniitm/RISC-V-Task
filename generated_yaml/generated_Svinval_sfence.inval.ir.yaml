@@ -1,0 +1,29 @@
+$schema: inst_schema.json#
+kind: instruction
+name: sfence.inval.ir
+long_name: Order implicit page table reads after invalidation
+definedBy: Svinval
+encoding:
+  match: '00011000000100000000000001110011'
+description: 'The `sfence.inval.ir` instruction guarantees that any previous `sinval.vma`
+
+  instructions executed by the current hart are ordered before subsequent implicit
+  references by
+
+  that hart to the memory-management data structures.
+
+  '
+access:
+  s: sometimes
+  u: never
+  vs: sometimes
+  vu: never
+assembly: ''
+operation(): "if (mode() == PrivilegeMode::U) {\n  raise (ExceptionCode::IllegalInstruction,\
+  \ mode(), $encoding);\n}\n\nif (CSR[misa].H == 1 && mode() == PrivilegeMode::VU)\
+  \ {\n  raise (ExceptionCode::VirtualInstruction, mode(), $encoding);\n}\n\n# order\
+  \ all subsequent (implicit) loads after an sfence/hfence invalidation\n# Unlike\
+  \ SFENCE.VMA/HFENCE.[GV]VMA, SFENCE.W.INVAL is indiscriminate;\n# it orders all\
+  \ reads after all page tables\nVmaOrderType vma_type;\nvma_type.global = true;\n\
+  vma_type.smode = true;\nif (CSR[misa].H == 1) {\n  vma_type.vsmode = true;\n  vma_type.gstage\
+  \ = true;\n}\norder_pgtbl_reads_after_vmafence(vma_type);\n"

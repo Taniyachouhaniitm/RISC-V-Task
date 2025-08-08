@@ -1,0 +1,46 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vsetivli
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: xd, uimm, vtypei
+encoding:
+  match: 11---------------111-----1010111
+  variables:
+  - name: vtypei
+    location: 29-20
+  - name: uimm
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  let VLEN_pow      = get_vlen_pow();\n  let ELEN_pow      = get_elen_pow();\n\
+  \  let LMUL_pow_ori  = get_lmul_pow();\n  let SEW_pow_ori   = get_sew_pow();\n \
+  \ let ratio_pow_ori = SEW_pow_ori - LMUL_pow_ori;\n\n  /* set vtype */\n  vtype->bits()\
+  \ = 0b0 @ zeros(sizeof(xlen) - 9) @ ma @ ta @ sew @ lmul;\n\n  /* check legal SEW\
+  \ and LMUL and calculate VLMAX */\n  let LMUL_pow_new = get_lmul_pow();\n  let SEW_pow_new\
+  \  = get_sew_pow();\n  if SEW_pow_new > LMUL_pow_new + ELEN_pow then {\n    /* Note:\
+  \ Implementations can set vill or trap if the vtype setting is not supported.\n\
+  \     * TODO: configuration support for both solutions\n     */\n    vtype->bits()\
+  \ = 0b1 @ zeros(sizeof(xlen) - 1); /* set vtype.vill */\n    vl = zeros();\n   \
+  \ print_reg(\"CSR vtype <- \" ^ BitStr(vtype.bits()));\n    print_reg(\"CSR vl <-\
+  \ \" ^ BitStr(vl));\n    return RETIRE_SUCCESS\n  };\n  let VLMAX = int_power(2,\
+  \ VLEN_pow + LMUL_pow_new - SEW_pow_new);\n  let AVL   = unsigned(uimm); /* AVL\
+  \ is encoded as 5-bit zero-extended imm in the rs1 field */\n\n  /* set vl according\
+  \ to VLMAX and AVL */\n  vl = if AVL <= VLMAX then to_bits(sizeof(xlen), AVL)\n\
+  \       else if AVL < 2 * VLMAX then to_bits(sizeof(xlen), (AVL + 1) / 2)\n    \
+  \   else to_bits(sizeof(xlen), VLMAX);\n  /* Note: ceil(AVL / 2) <= vl <= VLMAX\
+  \ when VLMAX < AVL < (2 * VLMAX)\n   * TODO: configuration support for either using\
+  \ ceil(AVL / 2) or VLMAX\n   */\n  X(rd) = vl;\n  print_reg(\"CSR vtype <- \" ^\
+  \ BitStr(vtype.bits()));\n  print_reg(\"CSR vl <- \" ^ BitStr(vl));\n\n  /* reset\
+  \ vstart to 0 */\n  vstart = zeros();\n  print_reg(\"CSR vstart <- \" ^ BitStr(vstart));\n\
+  \n  RETIRE_SUCCESS\n}\n"

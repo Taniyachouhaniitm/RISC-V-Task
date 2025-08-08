@@ -1,0 +1,89 @@
+$schema: inst_schema.json#
+kind: instruction
+name: amomin.h
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: Zabha
+assembly: xd, xs2, (xs1)
+encoding:
+  match: 10000------------001-----0101111
+  variables:
+  - name: aq
+    location: 26-26
+  - name: rl
+    location: 25-25
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  if extension(\"A\") then {\n    /* Get the address, X(rs1) (no offset).\n\
+  \     * Some extensions perform additional checks on address validity.\n     */\n\
+  \    match ext_data_get_addr(rs1, zeros(), ReadWrite(Data, Data), width) {\n   \
+  \   Ext_DataAddr_Error(e)  => { ext_handle_data_check_error(e); RETIRE_FAIL },\n\
+  \      Ext_DataAddr_OK(vaddr) => {\n        match translateAddr(vaddr, ReadWrite(Data,\
+  \ Data)) {\n          TR_Failure(e, _) => { handle_mem_exception(vaddr, e); RETIRE_FAIL\
+  \ },\n          TR_Address(addr, _) => {\n            let eares : MemoryOpResult(unit)\
+  \ = match (width, sizeof(xlen)) {\n              (BYTE, _)    => mem_write_ea(addr,\
+  \ 1, aq & rl, rl, true),\n              (HALF, _)    => mem_write_ea(addr, 2, aq\
+  \ & rl, rl, true),\n              (WORD, _)    => mem_write_ea(addr, 4, aq & rl,\
+  \ rl, true),\n              (DOUBLE, 64) => mem_write_ea(addr, 8, aq & rl, rl, true),\n\
+  \              _            => internal_error(__FILE__, __LINE__, \"Unexpected AMO\
+  \ width\")\n            };\n            let is_unsigned : bool = match op {\n  \
+  \            AMOMINU => true,\n              AMOMAXU => true,\n              _ \
+  \      => false\n            };\n            let rs2_val : xlenbits = match width\
+  \ {\n              BYTE   => if is_unsigned then zero_extend(X(rs2)[7..0])  else\
+  \ sign_extend(X(rs2)[7..0]),\n              HALF   => if is_unsigned then zero_extend(X(rs2)[15..0])\
+  \ else sign_extend(X(rs2)[15..0]),\n              WORD   => if is_unsigned then\
+  \ zero_extend(X(rs2)[31..0]) else sign_extend(X(rs2)[31..0]),\n              DOUBLE\
+  \ => X(rs2)\n            };\n            match (eares) {\n              MemException(e)\
+  \ => { handle_mem_exception(vaddr, e); RETIRE_FAIL },\n              MemValue(_)\
+  \ => {\n                let mval : MemoryOpResult(xlenbits) = match (width, sizeof(xlen))\
+  \ {\n                  (BYTE, _)    => extend_value(is_unsigned, mem_read(ReadWrite(Data,\
+  \ Data), addr, 1, aq, aq & rl, true)),\n                  (HALF, _)    => extend_value(is_unsigned,\
+  \ mem_read(ReadWrite(Data, Data), addr, 2, aq, aq & rl, true)),\n              \
+  \    (WORD, _)    => extend_value(is_unsigned, mem_read(ReadWrite(Data, Data), addr,\
+  \ 4, aq, aq & rl, true)),\n                  (DOUBLE, 64) => extend_value(is_unsigned,\
+  \ mem_read(ReadWrite(Data, Data), addr, 8, aq, aq & rl, true)),\n              \
+  \    _            => internal_error(__FILE__, __LINE__, \"Unexpected AMO width\"\
+  )\n                };\n                match (mval) {\n                  MemException(e)\
+  \  => { handle_mem_exception(vaddr, e); RETIRE_FAIL },\n                  MemValue(loaded)\
+  \ => {\n                    let result : xlenbits =\n                      match\
+  \ op {\n                        AMOSWAP => rs2_val,\n                        AMOADD\
+  \  => rs2_val + loaded,\n                        AMOXOR  => rs2_val ^ loaded,\n\
+  \                        AMOAND  => rs2_val & loaded,\n                        AMOOR\
+  \   => rs2_val | loaded,\n\n                        /* These operations convert\
+  \ bitvectors to integer values using [un]signed,\n                         * and\
+  \ back using to_bits().\n                         */\n                        AMOMIN\
+  \  => to_bits(sizeof(xlen), min(signed(rs2_val),   signed(loaded))),\n         \
+  \               AMOMAX  => to_bits(sizeof(xlen), max(signed(rs2_val),   signed(loaded))),\n\
+  \                        AMOMINU => to_bits(sizeof(xlen), min(unsigned(rs2_val),\
+  \ unsigned(loaded))),\n                        AMOMAXU => to_bits(sizeof(xlen),\
+  \ max(unsigned(rs2_val), unsigned(loaded)))\n                      };\n        \
+  \            let rval : xlenbits = match width {\n                      BYTE   =>\
+  \ sign_extend(loaded[7..0]),\n                      HALF   => sign_extend(loaded[15..0]),\n\
+  \                      WORD   => sign_extend(loaded[31..0]),\n                 \
+  \     DOUBLE => loaded\n                    };\n                    let wval : MemoryOpResult(bool)\
+  \ = match (width, sizeof(xlen)) {\n                      (BYTE, _)    => mem_write_value(addr,\
+  \ 1, result[7..0],  aq & rl, rl, true),\n                      (HALF, _)    => mem_write_value(addr,\
+  \ 2, result[15..0], aq & rl, rl, true),\n                      (WORD, _)    => mem_write_value(addr,\
+  \ 4, result[31..0], aq & rl, rl, true),\n                      (DOUBLE, 64) => mem_write_value(addr,\
+  \ 8, result,        aq & rl, rl, true),\n                      _            => internal_error(__FILE__,\
+  \ __LINE__, \"Unexpected AMO width\")\n                    };\n                \
+  \    match (wval) {\n                      MemValue(true)  => { X(rd) = rval; RETIRE_SUCCESS\
+  \ },\n                      MemValue(false) => { internal_error(__FILE__, __LINE__,\
+  \ \"AMO got false from mem_write_value\") },\n                      MemException(e)\
+  \ => { handle_mem_exception(vaddr, e); RETIRE_FAIL }\n                    }\n  \
+  \                }\n                }\n              }\n            }\n        \
+  \  }\n        }\n      }\n    }\n  } else {\n    handle_illegal();\n    RETIRE_FAIL\n\
+  \  }\n}\n"

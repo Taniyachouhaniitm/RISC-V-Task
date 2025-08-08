@@ -1,0 +1,50 @@
+$schema: inst_schema.json#
+kind: instruction
+name: vnclipu.wv
+long_name: No synopsis available
+description: 'No description available.
+
+  '
+definedBy: V
+assembly: vd, vs2, vs1, vm
+encoding:
+  match: 101110-----------000-----1010111
+  variables:
+  - name: vm
+    location: 25-25
+  - name: vs2
+    location: 24-20
+  - name: vs1
+    location: 19-15
+  - name: vd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): ''
+sail(): "{\n  let SEW      = get_sew();\n  let LMUL_pow = get_lmul_pow();\n  let num_elem\
+  \ = get_num_elem(LMUL_pow, SEW);\n  let SEW_widen      = SEW * 2;\n  let LMUL_pow_widen\
+  \ = LMUL_pow + 1;\n\n  if  illegal_variable_width(vd, vm, SEW_widen, LMUL_pow_widen)\
+  \ |\n      not(valid_reg_overlap(vs2, vd, LMUL_pow_widen, LMUL_pow))\n  then { handle_illegal();\
+  \ return RETIRE_FAIL };\n\n  let 'n = num_elem;\n  let 'm = SEW;\n  let 'o = SEW_widen;\n\
+  \n  let vm_val  : vector('n, dec, bool)     = read_vmask(num_elem, vm, 0b00000);\n\
+  \  let vd_val  : vector('n, dec, bits('m)) = read_vreg(num_elem, SEW, LMUL_pow,\
+  \ vd);\n  let vs1_val : vector('n, dec, bits('m)) = read_vreg(num_elem, SEW, LMUL_pow,\
+  \ vs1);\n  let vs2_val : vector('n, dec, bits('o)) = read_vreg(num_elem, SEW_widen,\
+  \ LMUL_pow_widen, vs2);\n  result      : vector('n, dec, bits('m)) = undefined;\n\
+  \  mask        : vector('n, dec, bool)     = undefined;\n\n  (result, mask) = init_masked_result(num_elem,\
+  \ SEW, LMUL_pow, vd_val, vm_val);\n\n  assert(SEW_widen <= 64);\n  foreach (i from\
+  \ 0 to (num_elem - 1)) {\n    if mask[i] then {\n      let shift_amount = get_shift_amount(vs1_val[i],\
+  \ SEW_widen);\n      let rounding_incr = get_fixed_rounding_incr(vs2_val[i], shift_amount);\n\
+  \      result[i] = match funct6 {\n        NV_VNCLIPU => {\n                   \
+  \     let result_wide = (vs2_val[i] >> shift_amount) + zero_extend('o, rounding_incr);\n\
+  \                        unsigned_saturation('m, result_wide);\n               \
+  \       },\n        NV_VNCLIP  => {\n                        let v_double : bits('m\
+  \ * 4) = sign_extend(vs2_val[i]);\n                        let result_wide = slice(v_double\
+  \ >> shift_amount, 0, 'o) + zero_extend('o, rounding_incr);\n                  \
+  \      signed_saturation('m, result_wide);\n                      }\n      }\n \
+  \   }\n  };\n\n  write_vreg(num_elem, SEW, LMUL_pow, vd, result);\n  vstart = zeros();\n\
+  \  RETIRE_SUCCESS\n}\n"

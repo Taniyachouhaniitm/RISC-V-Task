@@ -1,0 +1,35 @@
+// Auto-generated from V\vluxseg2ei32.v.yaml
+#ifndef INSTRUCTIONS_V_VLUXSEG2EI32.V_H
+#define INSTRUCTIONS_V_VLUXSEG2EI32.V_H
+
+const char* instructions_yaml_V_vluxseg2ei32.v = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: vluxseg2ei32.v\n"
+"long_name: No synopsis available\n"
+"description: 'No description available.\n"
+"\n"
+"  '\n"
+"definedBy: V\n"
+"assembly: vd, (xs1), vs2, vm\n"
+"encoding:\n"
+"  match: 001001-----------110-----0000111\n"
+"  variables:\n"
+"  - name: vm\n"
+"    location: 25-25\n"
+"  - name: vs2\n"
+"    location: 24-20\n"
+"  - name: xs1\n"
+"    location: 19-15\n"
+"  - name: vd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): ''\n"
+"";
+
+#endif // INSTRUCTIONS_V_VLUXSEG2EI32.V_H

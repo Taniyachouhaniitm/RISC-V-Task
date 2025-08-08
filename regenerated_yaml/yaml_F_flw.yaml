@@ -1,0 +1,48 @@
+$schema: inst_schema.json#
+kind: instruction
+name: flw
+long_name: Single-precision floating-point load
+description: 'The `flw` instruction loads a single-precision floating-point value
+  from memory at address _xs1_ + _imm_ into floating-point register _fd_.
+
+
+  `flw` does not modify the bits being transferred; in particular, the payloads of
+  non-canonical NaNs are preserved.
+
+  '
+definedBy: F
+assembly: fd, imm(xs1)
+encoding:
+  match: '-----------------010-----0000111'
+  variables:
+  - name: imm
+    location: 31-20
+  - name: xs1
+    location: 19-15
+  - name: fd
+    location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: true
+operation(): "check_f_ok($encoding);\n\nXReg virtual_address = X[xs1] + $signed(imm);\n\
+  \nBits<32> sp_value = read_memory<32>(virtual_address, $encoding);\n\nif (implemented?(ExtensionName::D))\
+  \ {\n  f[fd] = nan_box<32, 64>(sp_value);\n} else {\n  f[fd] = sp_value;\n}\n\n\
+  mark_f_state_dirty();\n"
+sail(): "{\n  let offset : xlenbits = sign_extend(imm);\n  /* Get the address, X(rs1)\
+  \ + offset.\n     Some extensions perform additional checks on address validity.\
+  \ */\n  match ext_data_get_addr(rs1, offset, Read(Data), width) {\n    Ext_DataAddr_Error(e)\
+  \  => { ext_handle_data_check_error(e); RETIRE_FAIL },\n    Ext_DataAddr_OK(vaddr)\
+  \ =>\n      if   check_misaligned(vaddr, width)\n      then { handle_mem_exception(vaddr,\
+  \ E_Load_Addr_Align()); RETIRE_FAIL }\n      else match translateAddr(vaddr, Read(Data))\
+  \ {\n        TR_Failure(e, _) => { handle_mem_exception(vaddr, e); RETIRE_FAIL },\n\
+  \        TR_Address(addr, _) => {\n          let (aq, rl, res) = (false, false,\
+  \ false);\n          match (width) {\n            BYTE => { handle_illegal(); RETIRE_FAIL\
+  \ },\n            HALF =>\n               process_fload16(rd, vaddr, mem_read(Read(Data),\
+  \ addr, 2, aq, rl, res)),\n            WORD =>\n               process_fload32(rd,\
+  \ vaddr, mem_read(Read(Data), addr, 4, aq, rl, res)),\n            DOUBLE if sizeof(flen)\
+  \ >= 64 =>\n               process_fload64(rd, vaddr, mem_read(Read(Data), addr,\
+  \ 8, aq, rl, res)),\n            _ => report_invalid_width(__FILE__, __LINE__, width,\
+  \ \"floating point load\"),\n          }\n        }\n      }\n  }\n}\n"

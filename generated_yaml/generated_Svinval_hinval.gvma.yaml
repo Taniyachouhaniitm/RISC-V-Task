@@ -1,0 +1,49 @@
+$schema: inst_schema.json#
+kind: instruction
+name: hinval.gvma
+long_name: Invalidate cached address translations
+definedBy:
+  allOf:
+  - Svinval
+  - H
+encoding:
+  match: 0110011----------000000001110011
+  variables:
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+description: '`hinval.gvma` has the same semantics as `sinval.vma` except that it
+  combines with
+
+  `sfence.w.inval` and `sfence.inval.ir` to replace `hfence.gvma` and uses VMID instead
+  of ASID.
+
+  '
+access:
+  s: sometimes
+  u: never
+  vs: never
+  vu: never
+assembly: xs1, xs2
+operation(): "XReg gpa = X[xs1];\nBits<VMID_WIDTH> vmid = X[xs2][VMID_WIDTH-1:0];\n\
+  \nif (mode() == PrivilegeMode::U) {\n  raise (ExceptionCode::IllegalInstruction,\
+  \ mode(), $encoding);\n}\n\nif (CSR[mstatus].TVM == 1 && mode() == PrivilegeMode::S)\
+  \ {\n  raise (ExceptionCode::IllegalInstruction, mode(), $encoding);\n}\n\nif ((mode()\
+  \ == PrivilegeMode::VS) || (mode() == PrivilegeMode::VU)) {\n  raise (ExceptionCode::VirtualInstruction,\
+  \ mode(), $encoding);\n}\n\n# note: this will default to \"all\"\nVmaOrderType vma_type;\n\
+  vma_type.gstage = true;\n\nif ((xs1 == 0) && (xs2 == 0)) {\n  # invalidate all G-stage\
+  \ translations, from all addresses and all VMIDs\n  # includes global mappings\n\
+  \  vma_type.global = true;\n\n  invalidate_translations(vma_type);\n\n} else if\
+  \ ((xs1 == 0) && (xs2 != 0)) {\n  # invalidates all G-stage translations from VMID\
+  \ 'vmid'\n  # does not affect global mappings\n  vma_type.single_vmid = true;\n\
+  \  vma_type.vmid = vmid;\n\n  invalidate_translations(vma_type);\n\n} else if ((xs1\
+  \ != 0) && (xs2 == 0)) {\n  # invalidate all G-stage translations from leaf page\
+  \ tables containing 'vaddr'\n  # does not affect global mappings\n  if (canonical_gpaddr?(gpa))\
+  \ {\n    vma_type.single_gpaddr = true;\n    vma_type.gpaddr = gpa;\n\n    invalidate_translations(vma_type);\n\
+  \n  }\n  # else, silently do nothing\n\n} else {\n  # invalidate all G-stage translations\
+  \ from leaf page tables for virtual machine 'vmid' containing 'vaddr'\n  # does\
+  \ not affect global mappings\n  if (canonical_gpaddr?(gpa)) {\n    vma_type.single_vmid\
+  \ = true;\n    vma_type.vmid = vmid;\n    vma_type.single_gpaddr = true;\n    vma_type.gpaddr\
+  \ = gpa;\n\n    invalidate_translations(vma_type);\n\n  }\n  # else, silently do\
+  \ nothing\n}\n"

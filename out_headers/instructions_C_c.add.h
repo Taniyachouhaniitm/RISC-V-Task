@@ -1,0 +1,45 @@
+// Auto-generated from C\c.add.yaml
+#ifndef INSTRUCTIONS_C_C.ADD_H
+#define INSTRUCTIONS_C_C.ADD_H
+
+const char* instructions_yaml_C_c.add = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: c.add\n"
+"long_name: Add\n"
+"description: 'Add the value in xs2 to xd, and store the result in xd.\n"
+"\n"
+"  C.ADD expands into `add xd, xd, xs2`.\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - C\n"
+"  - Zca\n"
+"assembly: xd, xs2\n"
+"encoding:\n"
+"  match: 1001----------10\n"
+"  variables:\n"
+"  - name: xs2\n"
+"    location: 6-2\n"
+"    not: 0\n"
+"  - name: xd\n"
+"    location: 11-7\n"
+"    not: 0\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): 'XReg t0 = X[xd];\n"
+"\n"
+"  XReg t1 = X[xs2];\n"
+"\n"
+"  X[xd] = t0 + t1;\n"
+"\n"
+"  '\n"
+"sail(): \"{\\n  let rs1_val = X(rd);\\n  let rs2_val = X(rs2);\\n  X(rd) = rs1_val + rs2_val;\\n\\\n"
+"  \\  RETIRE_SUCCESS\\n}\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_C_C.ADD_H

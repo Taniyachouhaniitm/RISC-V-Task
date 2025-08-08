@@ -1,0 +1,47 @@
+// Auto-generated from Zcd\c.fsdsp.yaml
+#ifndef INSTRUCTIONS_ZCD_C.FSDSP_H
+#define INSTRUCTIONS_ZCD_C.FSDSP_H
+
+const char* instructions_yaml_Zcd_c.fsdsp = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: c.fsdsp\n"
+"long_name: Store double-precision value to stack\n"
+"description: 'Stores a double-precision floating-point value in floating-point register\n"
+"  fs2 to memory.\n"
+"\n"
+"  It computes an effective address by adding the zero-extended offset, scaled by 8,\n"
+"\n"
+"  to the stack pointer, x2.\n"
+"\n"
+"  It expands to `fsd` `fs2, offset(x2)`.\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - allOf:\n"
+"    - C\n"
+"    - D\n"
+"  - Zcd\n"
+"assembly: fs2, imm(sp)\n"
+"encoding:\n"
+"  match: 101-----------10\n"
+"  variables:\n"
+"  - name: imm\n"
+"    location: 9-7|12-10\n"
+"    left_shift: 3\n"
+"  - name: fs2\n"
+"    location: 6-2\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"operation(): \"if (implemented?(ExtensionName::C) && (CSR[misa].C == 1'b0)) {\\n  raise(ExceptionCode::IllegalInstruction,\\\n"
+"  \\ mode(), $encoding);\\n}\\nif (implemented?(ExtensionName::D) && (CSR[misa].D ==\\\n"
+"  \\ 1'b0)) {\\n  raise(ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\n\\\n"
+"  XReg virtual_address = X[2] + imm;\\n\\nwrite_memory<64>(virtual_address, f[fs2][63:0],\\\n"
+"  \\ $encoding);\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_ZCD_C.FSDSP_H

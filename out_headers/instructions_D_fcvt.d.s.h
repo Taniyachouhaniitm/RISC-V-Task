@@ -1,0 +1,45 @@
+// Auto-generated from D\fcvt.d.s.yaml
+#ifndef INSTRUCTIONS_D_FCVT.D.S_H
+#define INSTRUCTIONS_D_FCVT.D.S_H
+
+const char* instructions_yaml_D_fcvt.d.s = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: fcvt.d.s\n"
+"long_name: Floating-point Convert Single-precision to Double-precision\n"
+"description:\n"
+"- id: inst-fcvt.d.s-behaviour\n"
+"  normative: false\n"
+"  text: 'The single-precision to double-precision conversion instruction, `fcvt.d.s`\n"
+"    is encoded in the OP-FP\n"
+"\n"
+"    major opcode space and both the source and destination are floating-point registers.\n"
+"    The `xs2` field\n"
+"\n"
+"    encodes the datatype of the source, and the `fmt` field encodes the datatype of\n"
+"    the destination.\n"
+"\n"
+"    `fcvt.d.s` will never round.\n"
+"\n"
+"    '\n"
+"definedBy: D\n"
+"assembly: fd, fs1, rm\n"
+"encoding:\n"
+"  match: 010000100000-------------1010011\n"
+"  variables:\n"
+"  - name: fs1\n"
+"    location: 19-15\n"
+"  - name: rm\n"
+"    location: 14-12\n"
+"  - name: fd\n"
+"    location: 11-7\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: false\n"
+"operation(): ''\n"
+"";
+
+#endif // INSTRUCTIONS_D_FCVT.D.S_H

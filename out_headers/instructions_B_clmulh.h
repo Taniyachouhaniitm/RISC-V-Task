@@ -1,0 +1,47 @@
+// Auto-generated from B\clmulh.yaml
+#ifndef INSTRUCTIONS_B_CLMULH_H
+#define INSTRUCTIONS_B_CLMULH_H
+
+const char* instructions_yaml_B_clmulh = 
+"$schema: inst_schema.json#\n"
+"kind: instruction\n"
+"name: clmulh\n"
+"long_name: Carry-less multiply (high-part)\n"
+"description: '`clmulh` produces the upper half of the 2*XLEN carry-less product\n"
+"\n"
+"  '\n"
+"definedBy:\n"
+"  anyOf:\n"
+"  - Zbc\n"
+"  - Zbkc\n"
+"assembly: xd, xs1, xs2\n"
+"format:\n"
+"  $inherits:\n"
+"  - inst_subtype/R/R-x.yaml#/data\n"
+"  opcodes:\n"
+"    funct7:\n"
+"      display_name: CLMUL\n"
+"      value: 5\n"
+"    funct3:\n"
+"      display_name: CLMULH\n"
+"      value: 3\n"
+"    opcode:\n"
+"      $inherits: inst_opcode/OP.yaml#/data\n"
+"access:\n"
+"  s: always\n"
+"  u: always\n"
+"  vs: always\n"
+"  vu: always\n"
+"data_independent_timing: true\n"
+"operation(): \"if (implemented?(ExtensionName::B) && (CSR[misa].B == 1'b0)) {\\n  raise\\\n"
+"  \\ (ExceptionCode::IllegalInstruction, mode(), $encoding);\\n}\\n\\nXReg xs1_val = X[xs1];\\n\\\n"
+"  XReg xs2_val = X[xs2];\\nXReg output = 0;\\n\\nfor (U32 i=1; i <= xlen(); i++) {\\n\\\n"
+"  \\  output = (((xs2_val >> i) & 1) == 1)\\n    ? output ^ (xs1_val >> (xlen() - i))\\n\\\n"
+"  \\    : output;\\n}\\n\\nX[xd] = output;\\n\"\n"
+"sail(): \"{\\n  let rs1_val = X(rs1);\\n  let rs2_val = X(rs2);\\n  result : xlenbits\\\n"
+"  \\ = zeros();\\n  foreach (i from 0 to (xlen_val - 1))\\n    if rs2_val[i] == bitone\\\n"
+"  \\ then result = result ^ (rs1_val >> (xlen_val - i));\\n  X(rd) = result;\\n  RETIRE_SUCCESS\\n\\\n"
+"  }\\n\"\n"
+"";
+
+#endif // INSTRUCTIONS_B_CLMULH_H
