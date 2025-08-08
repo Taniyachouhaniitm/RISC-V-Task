@@ -1,9 +1,0 @@
-{
-    "files.associations": {
-        "read_back.C": "cpp",
-        "instructions_b_andn.h": "c",
-        "instructions_b_clmul.h": "c",
-        "instructions_b_clmulh.h": "c",
-        "multi_read_back.C": "cpp"
-    }
-}
