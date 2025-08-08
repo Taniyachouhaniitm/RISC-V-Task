@@ -61,7 +61,9 @@ Supports both **single file** and **multi-file batch** processing.
 
 ---
 
-## 🔧 Single File Flow (mock.yaml)
+## 🔧 File Flow 
+
+▶️ Single File Flow (mock.yaml)
 
 ```bash
 # Step 1: Generate generated.yaml and instructions.h from mock.yaml
@@ -76,7 +78,7 @@ python compare_yaml.py
 
 ---
 
-## ▶️ Multi Yaml (Batch Process All YAMLs in spec/std/isa/inst/)
+▶️ Multi Yaml (Batch Process All YAMLs in spec/std/isa/inst/)
 
 # Generate headers and YAMLs for all input YAMLs
 python multi_main.py
