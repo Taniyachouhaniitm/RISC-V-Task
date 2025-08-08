@@ -66,6 +66,7 @@ Supports both **single file** and **multi-file batch** processing.
 
 ```bash
 ▶️ Single File Flow (mock.yaml)
+
 # Step 1: Generate generated.yaml and instructions.h from mock.yaml
 python main.py
 
